@@ -27,6 +27,8 @@ project:
           title: Tokenizer
         - file: content/07-selfattention.ipynb
           title: Self Attention
+        - file: content/08-maskedlanguagemodel.ipynb
+          title: Masked Language Model
     - title: Random Stuff
       children:
         - file: license.md
