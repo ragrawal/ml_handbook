@@ -25,6 +25,8 @@ project:
       children:
         - file: content/06-tokenizer.ipynb
           title: Tokenizer
+        - file: content/07-selfattention.ipynb
+          title: Self Attention
     - title: Random Stuff
       children:
         - file: license.md
