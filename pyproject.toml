@@ -12,6 +12,9 @@ dependencies = [
     "scipy",
     "scikit-learn",
     "xgboost",
+    # deep learning / nlp
+    "tokenizers",
+    "transformers",
     # visualization
     "plotnine",
     "matplotlib",

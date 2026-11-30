@@ -40,3 +40,7 @@ Currently, this book covers regression and classification related metrics in {re
 ### Chapter 3 and 4:
 
 Optimization is at the heart of machine learning, and one of the most commonly used optimization strategies is "Gradient descent." It is used in a wide variety of settings ranging from linear regression to deep learning. {ref}`Chapter 3<ch3>` aims to help understand the intuition behind gradient descent. {ref}`Chapter 4<ch4>` takes the idea of gradient descent and shows how it can help learn the parameters of a function.
+
+### Chapter 6 to 8:
+
+Section II of the book moves to deep learning for text. The goal across these chapters is to train, from scratch, a small masked language model that gives a word an embedding that depends on the sentence it appears in. {ref}`Chapter 6<ch6>` builds a tokenizer by hand and explains special tokens such as `[CLS]`, `[SEP]`, `[PAD]` and `[MASK]`.

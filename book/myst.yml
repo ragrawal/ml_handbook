@@ -21,6 +21,10 @@ project:
           title: Linear Regression
         - file: content/05-variants.ipynb
           title: Variants of Gradient Descent Algorithm
+    - title: Deep Learning
+      children:
+        - file: content/06-tokenizer.ipynb
+          title: Tokenizer
     - title: Random Stuff
       children:
         - file: license.md
