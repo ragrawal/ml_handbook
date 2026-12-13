@@ -4,3 +4,4 @@ _site
 _build
 .venv
 .claude
+animations/media
