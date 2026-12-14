@@ -38,7 +38,7 @@ animations = [
 ]
 
 [tool.ruff]
-include = ["animations/**/*.py"]
+include = ["animations/**/*.py", "video/**/*.py"]
 line-length = 120
 
 [tool.ruff.lint]
@@ -49,6 +49,6 @@ select = ["D", "DOC", "ANN"]
 convention = "google"
 
 [tool.mypy]
-files = ["animations"]
+files = ["animations", "video"]
 disallow_untyped_defs = true
 ignore_missing_imports = true

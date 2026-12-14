@@ -3,5 +3,8 @@ content/.ipynb_checkpoints
 _site
 _build
 .venv
-.claude
+.claude/*
+!.claude/skills/
 animations/media
+video/**/media
+__pycache__
