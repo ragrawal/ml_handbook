@@ -13,6 +13,7 @@ dependencies = [
     "scikit-learn",
     "xgboost",
     # deep learning / nlp
+    "torch",
     "tokenizers",
     "transformers",
     # visualization
