@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice and music · Unboxing ML video docs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">UNBOXING <span>ML</span></div><nav><a href="index.html">Overview</a><a href="make-a-video.html">Make a video</a><a href="write-a-scene.html">Write a scene</a><a href="voice-and-music.html" class=here>Voice and music</a><a href="reference.html">Reference</a></nav></header>
+<main>
+<h1>Voice and music</h1>
+<p class="lead">Record each scene on its own. Keep the music quiet.</p>
+
+<h2>Your voice</h2>
+<p>You record the voice first. The animation then stretches to fit it. See <a href="make-a-video.html">Make a video</a>.</p>
+<ul>
+<li><b>One file per scene,</b> named like the scene: <code>01_pain.wav</code>, <code>02_one_hot.wav</code>.</li>
+<li><b>Where:</b> <code>resources/video/&lt;series&gt;/NN-topic/voice/</code>.</li>
+<li><b>Format:</b> <code>.wav</code>, <code>.flac</code>, <code>.mp3</code> or <code>.m4a</code>. Mono or stereo. Any sample rate.</li>
+<li><b>Same room, same mic distance</b> for every file, so the scenes sound alike.</li>
+<li><b>Start right away and stop right after the last word.</b> The build adds a short pause before (<code>lead</code>, 0.5 s) and after (<code>tail</code>, 1 s).</li>
+<li><b>Read from <code>script.md</code>.</b> Print the words of one scene without the cues: <code>uv run python tools/script.py spoken bert/01-why-text-needs-vectors 1</code>. If you change the words, change the script in the same sitting.</li>
+<li><b>Re-record one scene</b> by replacing its file. Run the preview command (<code>build_video.py ... -s N</code>, in <a href="make-a-video.html">Make a video</a>) to hear it.</li>
+<li>A scene with no voice file plays silent. You can add voices scene by scene.</li>
+<li><b>Keep one file per scene.</b> If <code>voice/</code> holds both <code>01_pain.wav</code> and <code>01_pain.m4a</code>, the build prints a warning and
+uses the <b>newest</b> one. Delete the old file so nothing is unclear.</li>
+<li><b>Convert a recording to wav</b> (optional, run from the repo root):
+<pre><code>ffmpeg -i ~/Downloads/recording.m4a -ac 1 resources/video/bert/01-why-text-needs-vectors/voice/01_pain.wav</code></pre></li>
+</ul>
+<div class="note">The voice files in the repo today are placeholders read by the macOS <code>say</code> voice. Record over them using the same names.</div>
+
+<h2>If the pictures do not line up with your words</h2>
+<p>The build stretches a scene as one piece. If you say things in a different order or pace than the animation expects, a cue can land seconds
+away from its words. Fix: tell the build where each <b>block</b> of the script starts in your recording.</p>
+<pre><code>uv run --group animations python tools/transcribe.py bert/01-why-text-needs-vectors 1</code></pre>
+<p>It lists your phrases with their times. Put the start of each block in <code>video.toml</code> under <code>[sync]</code>
+(see <a href="reference.html">Reference</a>). Or ask Claude: <i>"Polish scene 1 of bert/01-why-text-needs-vectors."</i>
+The <code>polish-video</code> skill does it, then looks at the frames and fixes the timing.</p>
+
+<h2>Music: one track for the channel</h2>
+<div class="tip"><b>Quick answers</b>
+<ul>
+<li><b>Where do I save the music file?</b> <code>resources/video/channel/music/</code>. Then set <code>track</code> in <code>resources/video/channel/channel.toml</code> to its path below <code>resources/video/</code>, for example
+<code>track = "channel/music/my-track.mp3"</code>. One track serves every video.</li>
+<li><b>Do previews have music?</b> Yes. <code>-s N</code> mixes the music under the voice and leaves out the splash. The full build adds the splash and music as well.</li>
+<li><b>How do I leave the music out of a preview?</b> Add <code>--no-music</code>:
+<pre><code>uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -s 1 --no-music</code></pre></li>
+<li><b>Does a scene with no voice file get music in a preview?</b> No. It stays silent, because the music would sit far louder than in the full video.</li>
+<li><b>How do I turn the music off in the full video?</b> There is no switch. Set <code>music_db = -60</code> in <code>video.toml</code> to make it inaudible.</li>
+<li><b>How loud is it?</b> Change <code>music_db</code> in <code>resources/video/&lt;series&gt;/NN-topic/video.toml</code> (see Levels below), then run the preview again.</li>
+</ul></div>
+
+<p>The splash sound and the background music come from <b>one track</b>, so they sound like one piece. Put the track in
+<code>resources/video/channel/music/</code> and tell the build about it in <code>resources/video/channel/channel.toml</code>:</p>
+<pre><code>track = "channel/music/the-geometry-of-thought.mp3"
+splash_start = 10.5   # where in the track the splash sound starts (seconds)
+bed_end = 179.0       # where the music ends (seconds)</code></pre>
+<p>The build cuts two files from it into <code>build/</code> (they are not committed, because they can be rebuilt):</p>
+<ul>
+<li><b>Splash sound:</b> as long as the splash (8.6 s), starting at <code>splash_start</code>. It fades in over 0.3 s and out over 0.8 s.
+For the current track, the big lift at 16.0 s lands on the title (5.5 s into the splash).</li>
+<li><b>Bed:</b> the rest of the track, from where the splash sound stops to <code>bed_end</code>. Its end is cross-faded into its
+start (<code>loop_fade</code>, 4 s), so it loops without a jump under a long video. It starts when the first scene starts and fades in over
+<code>bed_fade_in</code> (1.5 s).</li>
+</ul>
+<div class="tip"><b>Change the splash sound:</b> move <code>splash_start</code>. Open the track in any player, find the moment you want
+at the start of the splash, and put its time in seconds there. Rebuild. The cut is cached until you change it.</div>
+
+<h3>Levels</h3>
+<ul>
+<li>Splash sound: -18 LUFS (<code>splash_lufs</code>). Your voice files are about -20.</li>
+<li>Bed: -20 LUFS before <code>music_db</code> in <code>video.toml</code> is applied. With <code>music_db = -14</code> the bed is about -34 LUFS,
+and your voice is about -16. The bed also gets quieter while you speak.</li>
+<li>If you can't hear the bed in the pauses, raise <code>music_db</code> (for example to -10). If it fights your voice, lower it.</li>
+</ul>
+
+<h3>For a calm explainer</h3>
+<ul>
+<li>One track for the series, so the channel sounds like one place.</li>
+<li>Quiet under your voice. Slow, steady music with few sudden changes works best. The track's big lift near 16 s is used in the splash.</li>
+</ul>
+
+<div class="warn"><b>Licences.</b> Read the licence of every track before you use it. Some need credit, some limit
+commercial use, and some tools that make music limit what you can do with it on a channel. Write the source, the licence and the credit in
+<code>resources/video/channel/music/LICENSES.md</code> before you commit the file. I haven't checked the licence of the current track.</div>
+
+<h3>How the loudness is set</h3>
+<p>The whole video is set to -16 LUFS with one fixed gain and a peak limit of about -1.5 dB. The build does not use
+one-pass loudness normalisation, because that would boost the quiet splash.</p>
+
+</main>
+<footer>Source of truth: <code>resources/video/README.md</code>, <code>tools/build_video.py</code>. If a page and the code disagree, the code wins. Tell the author.</footer>
+</body>
+</html>

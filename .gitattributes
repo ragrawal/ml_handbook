@@ -1,0 +1,8 @@
+# Audio you supply goes through Git LFS. Text next to it (scripts, settings, notes) stays plain git.
+# Generated media (build/) is git-ignored.
+resources/**/*.wav filter=lfs diff=lfs merge=lfs -text
+resources/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+resources/**/*.m4a filter=lfs diff=lfs merge=lfs -text
+resources/**/*.flac filter=lfs diff=lfs merge=lfs -text
+resources/**/*.aiff filter=lfs diff=lfs merge=lfs -text
+resources/**/*.ogg filter=lfs diff=lfs merge=lfs -text

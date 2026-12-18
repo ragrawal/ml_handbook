@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Unboxing ML video docs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">UNBOXING <span>ML</span></div><nav><a href="index.html">Overview</a><a href="make-a-video.html">Make a video</a><a href="write-a-scene.html">Write a scene</a><a href="voice-and-music.html">Voice and music</a><a href="reference.html" class=here>Reference</a></nav></header>
+<main>
+<h1>Reference</h1>
+<p class="lead">Commands, settings, the result table, and what to do when something is off.</p>
+
+<h2>Commands</h2>
+<p>Run from the repo root. Paths are relative to it.</p>
+<pre><code># one scene with its voice and the music (no splash) → build/video/bert/01-why-text-needs-vectors/preview/02_one_hot.mp4
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -s 2
+
+# full draft, 480p → build/video/bert/01-why-text-needs-vectors/final.mp4
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors
+
+# one scene with its voice, without the music
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -s 2 --no-music
+
+# 720p30
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -q m
+
+# final, 1080p60
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -q h
+
+# do not stretch scenes to the voice (pace 1, or the [pace] values)
+uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors --no-fit
+
+# the splash alone, with its sound → build/video/channel/splash/splash.mp4
+uv run --group animations python tools/build_video.py --splash
+
+# scene 2 block by block: cues, words, and about how long the words take
+uv run python tools/script.py blocks bert/01-why-text-needs-vectors 2
+
+# print only the words you say in scene 2 (no animation cues)
+uv run python tools/script.py spoken bert/01-why-text-needs-vectors 2
+
+# print only the animation cues of scene 2
+uv run python tools/script.py cues bert/01-why-text-needs-vectors 2
+
+# which scene blocks no longer match script.md (exit code 1 if any)
+uv run python tools/script.py status bert/01-why-text-needs-vectors
+
+# after the code of scene 2 matches the script: write the stamps into its self.block() lines
+uv run python tools/script.py stamp bert/01-why-text-needs-vectors 2
+
+# convert a recording to the mono wav the build likes
+ffmpeg -i ~/Downloads/recording.m4a -ac 1 resources/video/bert/01-why-text-needs-vectors/voice/01_pain.wav</code></pre>
+<p><code>poe video &lt;path&gt;</code> runs the same tool.</p>
+
+<h2>video.toml</h2>
+<table>
+<tr><th>Key</th><th>Meaning</th><th>Default</th></tr>
+<tr><td><code>music_db</code></td><td>Music level under the voice, in dB (on top of the bed's -20 LUFS)</td><td>-14</td></tr>
+<tr><td><code>lead</code></td><td>Quiet seconds before the voice starts in a scene</td><td>0.5</td></tr>
+<tr><td><code>tail</code></td><td>Quiet seconds after the voice ends in a scene</td><td>1.0</td></tr>
+<tr><td><code>[pace]</code></td><td>Fix a scene's speed: <code>02_one_hot = 3.0</code>. Skips the automatic fit.</td><td>none</td></tr>
+<tr><td><code>[sync]</code></td><td>Second in the voice file where each block of a scene starts: <code>01_pain = [0.0, 13.0, 34.5]</code>. The scene calls <code>self.block()</code> once per block. The scene then gets one pace per block.</td><td>none</td></tr>
+</table>
+
+<h2>channel.toml (<code>resources/video/channel/</code>)</h2>
+<table>
+<tr><th>Key</th><th>Meaning</th><th>Default</th></tr>
+<tr><td><code>track</code></td><td>The channel track, relative to <code>resources/video/</code></td><td>required</td></tr>
+<tr><td><code>splash_start</code></td><td>Seconds into the track where the splash sound starts</td><td>required</td></tr>
+<tr><td><code>bed_end</code></td><td>Seconds into the track where the music ends</td><td>required</td></tr>
+<tr><td><code>loop_fade</code></td><td>Seconds cross-faded where the bed loops</td><td>4</td></tr>
+<tr><td><code>bed_fade_in</code></td><td>Seconds the bed takes to fade in</td><td>1.5</td></tr>
+<tr><td><code>splash_lufs</code>, <code>bed_lufs</code></td><td>Loudness of the splash sound and of the bed</td><td>-18, -20</td></tr>
+</table>
+
+<h2>Pace</h2>
+<p>Pace stretches only the <code>self.hold()</code> pauses. Pace 1 is the animation as written. Pace 3 makes every hold three
+times longer. The animations themselves keep their speed. The build finds the pace for each scene with two quick
+renders and remembers it until that scene file, <code>common.py</code>, the voice file, or <code>lead</code>/<code>tail</code> change.
+The limit is 12.</p>
+
+<h2>Line up the pictures with the words</h2>
+<p>For a scene with <code>[sync]</code> the build prints a second table: for each block, the second where your words start,
+the second where the block starts, the difference, and the block's pace. More than 0.3 s late, or a <code>warn:</code> line,
+means that block cannot keep up with the voice: it has no <code>hold()</code> to stretch, or it hit the pace limit.</p>
+<pre><code># what was said, and when (macOS, on the device; the audio is not uploaded)
+uv run --group animations python tools/transcribe.py bert/01-why-text-needs-vectors 1</code></pre>
+<p>The Claude skill <code>polish-video</code> does the whole loop: transcribe, set <code>[sync]</code>, build, look at the frames, fix.</p>
+
+<h2>The result table</h2>
+<table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td>animation</td><td>Length of the rendered clip</td></tr>
+<tr><td>voice</td><td>Length of your recording</td></tr>
+<tr><td>pace</td><td>How much the holds were stretched</td></tr>
+<tr><td>by</td><td><code>fit</code> (automatic), <code>sync</code> (one pace per block, from <code>[sync]</code>) or <code>manual</code> (from <code>[pace]</code>)</td></tr>
+<tr><td>frozen</td><td>Seconds the last frame had to be held because the voice was longer</td></tr>
+</table>
+
+<h2>When something is off</h2>
+<table>
+<tr><th>You see</th><th>Do this</th></tr>
+<tr><td>Pace above about 4</td><td>Too little happens while you talk. Add motion in the scene file.</td></tr>
+<tr><td>Many frozen seconds</td><td>The scene has no pauses to stretch (a warning appears). Add <code>self.hold()</code> calls, or set <code>[pace]</code>.</td></tr>
+<tr><td>A scene is silent</td><td>No voice file with that exact name. Check <code>resources/video/.../voice/</code>.</td></tr>
+<tr><td><code>missing music track</code></td><td>The <code>track</code> path in <code>resources/video/channel/channel.toml</code> is wrong, or the file is not there.</td></tr>
+<tr><td><code>no sNN_&lt;name&gt;.py files</code></td><td>Scene files must be named <code>s01_pain.py</code>, with two digits.</td></tr>
+<tr><td>Scene class not found</td><td>The class name must be the CamelCase of the file name: <code>s02_one_hot.py</code> → <code>OneHot</code>.</td></tr>
+<tr><td>Cut from splash to scene looks jumpy</td><td>The background colour must be the same. <code>common.py</code> sets it to the splash colour.</td></tr>
+<tr><td>Everything refits after a small edit</td><td>Editing <code>common.py</code> changes every scene's fit key. Edit one scene file for a one-scene change.</td></tr>
+<tr><td>Voice files do not push</td><td>They go through Git LFS. Check that LFS is enabled for the remote.</td></tr>
+</table>
+
+<h2>What is measured, and what is not</h2>
+<p>On the author's machine at 480p, a warm one-scene preview took about 20 seconds and a full rebuild with nothing changed took about 35 seconds.
+The 1080p time has not been measured. Still frames do not show motion or timing, so always watch the clip.</p>
+
+</main>
+<footer>Source of truth: <code>resources/video/README.md</code>, <code>tools/build_video.py</code>. If a page and the code disagree, the code wins. Tell the author.</footer>
+</body>
+</html>

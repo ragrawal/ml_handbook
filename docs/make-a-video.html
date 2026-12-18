@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a video · Unboxing ML video docs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">UNBOXING <span>ML</span></div><nav><a href="index.html">Overview</a><a href="make-a-video.html" class=here>Make a video</a><a href="write-a-scene.html">Write a scene</a><a href="voice-and-music.html">Voice and music</a><a href="reference.html">Reference</a></nav></header>
+<main>
+<h1>Make a video</h1>
+<p class="lead">The best order of work. Do one scene at a time and keep the loop short.</p>
+
+<h2>Before you start</h2>
+<p>Run every command from the <b>repo root</b>, the folder that contains <code>scenes/</code>, <code>tools/</code> and <code>resources/</code>.
+All paths on this page are relative to it. The examples use the video <code>bert/01-why-text-needs-vectors</code>. For another video, change that path.</p>
+<pre><code>uv --version       # needed: builds and runs Manim
+ffmpeg -version    # needed: joins the video and sound</code></pre>
+<p>The first build installs the animation tools, so it is slower.</p>
+
+<h2>How the voice works</h2>
+<p>You do <b>not</b> pace yourself to the video, and you do not need a video editor. <b>You record the voice first, and the animation
+stretches to fit it.</b> The build measures each voice file and lengthens only the pauses (<code>self.hold()</code> calls) so the scene ends
+when your voice ends.</p>
+
+<h2>The steps, in order</h2>
+<ol class="steps">
+<li><strong>Write the story</strong>One question, one "aha", one hook to the next video. Five beats: pain, obvious
+try, it breaks, idea, payoff and hook. Settle this before any code.</li>
+
+<li><strong>Write <code>script.md</code></strong>One file for the words and the animation. It is what you say, scene
+by scene (about 145 words a minute), and next to the words, <b>cues</b> for the animation. A cue is a block that starts with <code>@manim</code>:
+<pre><code>## Scene 2: First try: one-hot (about 200 s)
+
+### Block 3: Collect the unique values
+
+@manim Step 3, unique values: each value is copied to a list on the right.
+  A repeat flies to the entry that is already there and fades.
+
+So the first step is to collect the unique values. There are six.</code></pre>
+A scene is cut into <b>blocks</b> (<code>### Block N: title</code>). A block is the cues plus the words said while they play, so it is clear which words go with which animation. <code>@manim</code> is what the viewer sees. <code>@note</code> is a side note for whoever builds the scene (for example "illustrative numbers", or "use this sentence from the notebook"); it is not shown. Cues have no labels. Every other line in a block is spoken. The lines indented under <code>@manim</code> belong to the cue. To print a scene block by block (cues, words, and about how long the words take), only the words, or only the cues:
+<pre><code>uv run python tools/script.py blocks bert/01-why-text-needs-vectors 2
+uv run python tools/script.py spoken bert/01-why-text-needs-vectors 2
+uv run python tools/script.py cues bert/01-why-text-needs-vectors 2</code></pre></li>
+
+<li><strong>Record the voice for a scene</strong>
+Read the scene aloud from <code>script.md</code> (the words only, without the cues) at a calm, natural speed. Pause where you want the picture to breathe. The video does not need to
+play while you read. Record <b>one file per scene</b> in QuickTime Player (File &rarr; New Audio Recording) or Audacity. Short files are easy to redo.
+<p>Save it as <code>resources/video/bert/01-why-text-needs-vectors/voice/&lt;scene&gt;.wav</code>. The name must match the scene, for example <code>01_pain.wav</code>.
+If your recorder gives another format (<code>.m4a</code>, <code>.mp3</code>, <code>.aiff</code>), convert it to mono wav and save it there in one step:</p>
+<pre><code>ffmpeg -i ~/Downloads/recording.m4a -ac 1 resources/video/bert/01-why-text-needs-vectors/voice/01_pain.wav</code></pre>
+<p>Changed the words later? Record again and overwrite the same file. Only that scene is rebuilt. Keep <b>one file per scene</b>: if you leave an old <code>01_pain.wav</code> next to a new <code>01_pain.m4a</code>, the build warns and uses the newest one. Delete the old one to be safe.</p>
+<p><span class="pill">optional: placeholder</span> To try the pipeline before you record, make a quick computer voice on a Mac.
+Save the scene's words in <code>scene1.txt</code> first:</p>
+<pre><code>uv run python tools/script.py spoken bert/01-why-text-needs-vectors 1 &gt; scene1.txt
+/usr/bin/say -v Daniel -r 170 -f scene1.txt -o scene1.aiff
+ffmpeg -i scene1.aiff -ac 1 -ar 24000 resources/video/bert/01-why-text-needs-vectors/voice/01_pain.wav</code></pre>
+<p>If <code>say</code> is "not recognized", you are probably not in Terminal.app with zsh. Skip it and record yourself.</p></li>
+
+<li><strong>Code one scene</strong>Build <code>scenes/bert/01-why-text-needs-vectors/s01_pain.py</code> from the scene's <code>@manim</code> cues. Either write it yourself (see <a href="write-a-scene.html">Write a scene</a>), or ask Claude Code, from the repo root: <i>"Build scene 1 of bert/01-why-text-needs-vectors from its script."</i> The <code>create-video</code> skill reads the cues and the words and writes the file.</li>
+
+<li><strong>Build a preview of that scene</strong>
+<pre><code>uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -s 1
+open build/video/bert/01-why-text-needs-vectors/preview/01_pain.mp4</code></pre>
+<code>-s 1</code> builds only scene 1, with its voice and the background music, but no splash. It takes about 20 seconds when warm. A scene with no voice file stays silent. To leave the music out, add <code>--no-music</code>.
+Change the number to build another scene (<code>-s 2</code> is <code>02_one_hot</code>). Watch it, change the scene, run it again.
+Do not build the whole video while you are still shaping a scene.</li>
+
+<li><strong>Read the table the build prints</strong>
+<pre><code>scene          animation   voice   pace by     frozen
+02_one_hot        177.7s  177.7s   5.30 fit      1.5s</code></pre>
+A pace above about 4, or many frozen seconds, means too little happens while you talk. Add motion (a highlight,
+a reveal). Do not just raise the pace.</li>
+
+<li><strong>Fix one moment that lands too early or too late</strong>Do not re-record. Lengthen or shorten that one <code>self.hold(...)</code> in the scene file,
+then run the preview command from the step above again. To set the speed of a whole scene by hand, edit
+<code>resources/video/bert/01-why-text-needs-vectors/video.toml</code>:
+<pre><code>[pace]
+02_one_hot = 3.0</code></pre>
+A scene listed here is not fitted any more. <code>lead</code> and <code>tail</code> in the same file set the quiet seconds around the voice.</li>
+
+<li><strong>Check the music</strong>One track for the whole channel, set in <code>resources/video/channel/channel.toml</code>. You do not pick music per video.
+Set how loud it sits under your voice with <code>music_db</code> in <code>video.toml</code>. To hear the splash and its sound alone:
+<pre><code>uv run --group animations python tools/build_video.py --splash
+open build/video/channel/splash/splash.mp4</code></pre></li>
+
+<li><strong>Build a draft of the whole video</strong>
+<pre><code>uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors
+open build/video/bert/01-why-text-needs-vectors/final.mp4</code></pre>
+480p, with the splash, all scenes, voice and music. Watch it from start to end. Listen: is the music audible in the pauses and quiet under your voice?
+Is there a jump at a join? Does a scene drag? Scenes with no voice file play silent.</li>
+
+<li><strong>Build the final</strong>
+<pre><code>uv run --group animations python tools/build_video.py bert/01-why-text-needs-vectors -q h
+open build/video/bert/01-why-text-needs-vectors/final.mp4</code></pre>
+1080p at 60 frames per second. It overwrites the draft <code>final.mp4</code> and takes much longer, so run it once at the end. Check the splash and one scene on a
+big screen before you upload. For a middle size (720p30) use <code>-q m</code>. To test the final quality on one scene only, add <code>-s 1</code>.</li>
+
+<li><strong>Commit the inputs</strong>Text, <code>video.toml</code>, voice, music. Never <code>build/</code>.</li>
+</ol>
+
+<div class="note"><b>Why not a video editor?</b> In an editor you talk while watching and match the picture by hand, so every change to the
+animation or script needs a new take. Here you re-record only the scene you changed, and the picture adjusts to it. The build also adds the splash and
+the music, and lowers the music under your voice. Replace one voice file and run the draft command again: only that scene is re-fitted and re-encoded, and the other scenes are reused.</div>
+<div class="warn"><b>One limit.</b> The tool stretches the pauses, not the animations themselves. If your voice is far shorter or longer than the
+fixed parts of the animation, the fit has limits (a pace of 12 at most). Trim the spoken text or add more motion. The <code>frozen</code> column
+shows how long the last frame was held because the voice ran longer. This has been tested only with the placeholder voice, not a real recording.</div>
+
+<h2>Add a new video to a series</h2>
+<ol>
+<li>Create <code>scenes/&lt;series&gt;/NN-topic/</code> with <code>common.py</code> and one <code>sNN_&lt;name&gt;.py</code> per scene (Python only). Create <code>resources/video/&lt;series&gt;/NN-topic/</code> with <code>script.md</code> and <code>video.toml</code>.</li>
+<li>Create <code>resources/video/&lt;series&gt;/NN-topic/voice/</code> for your recordings.</li>
+<li>Build it. The splash is added by the build. You never add it yourself:
+<pre><code>uv run --group animations python tools/build_video.py &lt;series&gt;/NN-topic</code></pre></li>
+</ol>
+
+</main>
+<footer>Source of truth: <code>resources/video/README.md</code>, <code>tools/build_video.py</code>. If a page and the code disagree, the code wins. Tell the author.</footer>
+</body>
+</html>

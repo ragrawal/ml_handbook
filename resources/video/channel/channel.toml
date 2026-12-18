@@ -1,0 +1,16 @@
+# Channel-wide audio settings for tools/build_video.py. Paths are relative to resources/video/.
+# One track gives the splash sound AND the background music, as one continuous piece:
+# the splash plays the track from `splash_start`; the music bed picks up where the splash ends.
+track = "channel/music/the-geometry-of-thought.mp3"
+
+# Where in the track (seconds) the splash sound starts. The track's big lift is at 16.0 s, and the
+# splash title appears at 5.5 s, so 16.0 - 5.5 = 10.5 puts the lift on the title.
+splash_start = 10.5
+
+# Where the music in the track ends (seconds). The file ends in silence after about 179.1 s.
+bed_end = 179.0
+
+loop_fade = 4.0     # the bed loops; this many seconds are cross-faded at the seam
+bed_fade_in = 1.5   # the bed fades in over this many seconds when the first scene starts
+splash_lufs = -18   # loudness of the splash sound (the voice files are about -20)
+bed_lufs = -20      # loudness of the bed before the per-video music_db is applied

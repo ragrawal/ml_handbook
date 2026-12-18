@@ -6,5 +6,12 @@ _build
 .claude/*
 !.claude/skills/
 animations/media
-video/**/media
+scenes/**/media
+build/
 __pycache__
+.DS_Store
+
+# Local secrets
+.env
+.env.*
+!.env.example

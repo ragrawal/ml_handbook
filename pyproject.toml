@@ -29,6 +29,7 @@ install = { cmd = "uv sync", help = "Install all dependencies" }
 build = { cmd = "jupyter-book start", help = "Build and serve the book locally", cwd = "book" }
 preview = { cmd = "uv run --group animations python animations/dev.py", help = "Live-preview a Manim scene: poe preview Tokenizer" }
 render-video = { cmd = "uv run --group animations manim render -qh --config_file animations/manim.cfg --media_dir animations/media animations/tokenizer.py", help = "Final 1080p60 render: poe render-video Tokenizer" }
+video = { cmd = "uv run --group animations python tools/build_video.py", help = "Build a finished video: poe video bert/01-why-text-needs-vectors -q h" }
 
 [dependency-groups]
 animations = [
@@ -38,7 +39,7 @@ animations = [
 ]
 
 [tool.ruff]
-include = ["animations/**/*.py", "video/**/*.py"]
+include = ["animations/**/*.py", "scenes/**/*.py", "tools/**/*.py"]
 line-length = 120
 
 [tool.ruff.lint]
@@ -49,6 +50,6 @@ select = ["D", "DOC", "ANN"]
 convention = "google"
 
 [tool.mypy]
-files = ["animations", "video"]
+files = ["animations", "scenes", "tools"]
 disallow_untyped_defs = true
 ignore_missing_imports = true

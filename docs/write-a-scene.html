@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a scene · Unboxing ML video docs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">UNBOXING <span>ML</span></div><nav><a href="index.html">Overview</a><a href="make-a-video.html">Make a video</a><a href="write-a-scene.html" class=here>Write a scene</a><a href="voice-and-music.html">Voice and music</a><a href="reference.html">Reference</a></nav></header>
+<main>
+<h1>Write a scene</h1>
+<p class="lead">One file, one class, one method. Scenes never share objects.</p>
+
+<h2>Start from the cues</h2>
+<p>A scene is built from its blocks in <code>script.md</code>. A block is the <code>@manim</code> cues (what the viewer sees), any <code>@note</code> lines (side notes for you, not shown) and the words said while they play. Print them:</p>
+<pre><code>uv run python tools/script.py blocks bert/01-why-text-needs-vectors 5</code></pre>
+<p>For each block, write one section of <code>build</code>, started by a comment (<code># Block 2: Arrows: the right angle</code>). Each cue is one beat: what appears, in what order, and any caption in quotes. Turn it into <code>self.play(...)</code> calls, then end the block with a <code>self.hold(...)</code> as long as the block's words. The <code>blocks</code> output shows about how many seconds that is (at 145 words a minute).</p>
+<table>
+<tr><th>Cue in <code>script.md</code></th><th>Code in <code>sNN_&lt;name&gt;.py</code></th></tr>
+<tr><td><code>@manim Step 5, replace: the front view column turns into those indexes. Caption: "Every value is a number now."</code></td>
+<td><code>self.play(Transform(cap, caption("Every value is a number now.")), ...)</code><br><code>self.hold(2)</code></td></tr>
+</table>
+<div class="tip"><b>Ask Claude to do it.</b> The repo has a skill, <code>create-video</code>. In Claude Code, from the repo root, say:
+<i>"Build scene 5 of bert/01-why-text-needs-vectors from its script."</i> It reads the cues and the words of that scene, writes the scene file, runs the preview and reports.
+You can ask for several scenes, or for the whole video, one scene at a time. It does not change your spoken text. If a cue is vague, it asks.
+The skill is <code>.claude/skills/create-video/SKILL.md</code>. It has the visual rules (yellow = focus, red = it breaks, teal = it works, grey = a note).</div>
+<div class="note"><b>The script is the source of truth.</b> Edit <code>script.md</code>, not the scene code. Then ask Claude:
+<i>"Update the video from the script."</i> (the <code>create-video</code> skill). It runs the command below, which lists every block whose cues or words changed
+since its code was written, redraws only those blocks, and stamps them as up to date. If the code does something the script does not say, it asks you; it never keeps or deletes it silently.
+<pre><code>uv run --group animations python tools/script.py status bert/01-why-text-needs-vectors</code></pre>
+One line per block: <code>ok</code>, <code>STALE</code> (cues changed), <code>WORDS</code> (only the words changed: the recording may need redoing), <code>MISSING</code>, <code>EXTRA</code>, <code>UNSTAMPED</code> or <code>UNMARKED</code> (older code). Each <code>self.block()</code> line in a scene file ends with a stamp such as <code>[cues ed01e708 words de3ce702]</code>, a fingerprint of that block's cues and words when the code was written.</div>
+
+<h2>The file</h2>
+<p>The file name is <code>sNN_&lt;name&gt;.py</code>. The class name is the name in CamelCase.
+<code>s02_one_hot.py</code> holds <code>class OneHot</code>. The build finds the class from the file name.</p>
+
+<pre><code># s02_one_hot.py
+from common import HI, VideoScene, caption
+from manim import FadeIn, Text
+
+
+class OneHot(VideoScene):
+    """A column of text values becomes one-hot vectors."""
+
+    def build(self) -> None:
+        """Scene 2: from a column of text to one-hot vectors."""
+        cap = caption("Start simpler: a column that takes only a few fixed values.")
+        self.play(FadeIn(cap))
+        self.hold(1.5)                      # never self.wait()
+        word = Text("ocean front", font_size=40, color=HI)
+        self.play(FadeIn(word))
+        self.hold(2)</code></pre>
+
+<p><code>VideoScene</code> (in <code>common.py</code>) calls <code>build</code>, then holds the last frame for 2 seconds and
+fades everything out. For the <b>last</b> scene of a video, add <code>fade_out = False</code> to the class. The next video
+opens on that frame.</p>
+
+<h2>Rules</h2>
+<ol>
+<li><b>Independent.</b> A scene draws everything it needs. If two scenes need the same picture, put a helper
+in <code>common.py</code> (for example <code>description_card()</code>). Do not pass objects between scenes.</li>
+<li><b>Use <code>self.hold(n)</code>, never <code>self.wait(n)</code>.</b> The build stretches every hold to fit your voice.
+Write the run time shorter than you will speak.</li>
+<li><b>Show the failure before the fix.</b> A red cross, a bounce, a wrong number. Then the idea.</li>
+<li><b>One idea on screen.</b> Reveal things in the order you say them.</li>
+<li><b>Colours:</b> yellow is what I am talking about, red is what breaks, teal is what works, grey is a note.</li>
+<li><b>Numbers are computed</b> in code or taken from the notebook. Mark made-up values with a comment "illustrative".</li>
+<li><b>No code on screen.</b> Ideas only. The code lives in the notebook.</li>
+<li><b><code>Text</code>, not <code>MathTex</code>.</b> No LaTeX is needed.</li>
+<li><b>Positions are tuples:</b> <code>move_to((x, y, 0))</code>. The type checker rejects lists.</li>
+</ol>
+
+<h2>Python style</h2>
+<p>Annotate every function and parameter. Google-style docstrings. No bare <code>Any</code>. Then check:</p>
+<pre><code>uvx ruff format scenes tools
+uvx ruff check scenes tools
+cd scenes/bert/01-why-text-needs-vectors &amp;&amp; uv run --group animations --with mypy mypy --explicit-package-bases .</code></pre>
+
+<h2>Check a frame</h2>
+<p>Look at the picture, not just at the code. Label placement is the usual bug: check every <code>next_to</code> and
+keep arrows away from text.</p>
+<pre><code>ffmpeg -ss 30 -i build/video/bert/01-why-text-needs-vectors/preview/02_one_hot.mp4 -frames:v 1 frame.png</code></pre>
+<div class="warn">A still does not show motion or timing. Watch the clip too.</div>
+
+</main>
+<footer>Source of truth: <code>resources/video/README.md</code>, <code>tools/build_video.py</code>. If a page and the code disagree, the code wins. Tell the author.</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we make a video · Unboxing ML video docs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">UNBOXING <span>ML</span></div><nav><a href="index.html" class=here>Overview</a><a href="make-a-video.html">Make a video</a><a href="write-a-scene.html">Write a scene</a><a href="voice-and-music.html">Voice and music</a><a href="reference.html">Reference</a></nav></header>
+<main>
+<h1>How we make a video</h1>
+<p class="lead">Voice-over by you, Manim in the background, everything else by one command.</p>
+
+<p>Each video is a few <b>scenes</b>. A scene is one idea on screen with one voice recording. You write the
+script and the scene code, record each scene, and run one command. It renders the scenes, puts your voice on
+them, adds the splash and the music, and writes <code>final.mp4</code>. No video editor is needed.</p>
+
+<div class="cards">
+<a href="make-a-video.html"><b>Make a video →</b><span>The 11 steps, from the story to the upload.</span></a>
+<a href="write-a-scene.html"><b>Write a scene →</b><span>The scene file, the rules, a template.</span></a>
+<a href="voice-and-music.html"><b>Voice and music →</b><span>How to record, and what music fits.</span></a>
+<a href="reference.html"><b>Reference →</b><span>Commands, settings, the result table, fixes.</span></a>
+</div>
+
+<h2>Three folders, same paths</h2>
+<p>Each kind of file has its own root. The paths below the root are the same, so you can always find a
+video's files by changing the first word.</p>
+<table>
+<tr><th>Root</th><th>Holds</th><th>In git?</th></tr>
+<tr><td><code>scenes/</code></td><td>Code only: Python scene files</td><td>yes</td></tr>
+<tr><td><code>resources/video/</code></td><td>Everything else you write or record: script (words and animation cues), settings, your voice, music</td><td>yes (audio uses Git LFS)</td></tr>
+<tr><td><code>build/video/</code></td><td>Everything generated: clips, <code>final.mp4</code></td><td><b>never</b></td></tr>
+<tr><td><code>tools/build_video.py</code></td><td>The one command that builds a video</td><td>yes</td></tr>
+</table>
+
+<pre><code>scenes/bert/01-why-text-needs-vectors/
+    common.py             colours, data, helpers shared by the scenes
+    s01_pain.py           scene 1
+    s02_one_hot.py        scene 2
+resources/video/bert/01-why-text-needs-vectors/
+    script.md             what you say, with the animation cues
+    video.toml            settings
+    voice/01_pain.wav     your voice for scene 1
+    voice/02_one_hot.wav  your voice for scene 2
+resources/video/channel/music/
+    the-geometry-of-thought.mp3   the channel track (+ LICENSES.md)
+build/video/bert/01-why-text-needs-vectors/
+    final.mp4             splash + scenes + voice + music</code></pre>
+
+<div class="tip"><b>Rule:</b> if a file can be rebuilt, it is not committed. Voice and music cannot be
+rebuilt, so they are.</div>
+
+<h2>What the build does</h2>
+<ol class="steps">
+<li><strong>Fit</strong>Each scene's pauses are stretched until it lasts as long as your voice file.</li>
+<li><strong>Render</strong>Every scene file is rendered on its own. Scenes share nothing.</li>
+<li><strong>Voice</strong>Your recording goes on its clip. If it is longer, the last frame holds.</li>
+<li><strong>Join</strong>The splash, then scene 1, scene 2, and so on.</li>
+<li><strong>Music</strong>The channel track is cut into the splash sound and a looping bed. The bed starts where the splash ends and is laid under your voice. It gets quieter while you speak. The loudness is set to -16 LUFS.</li>
+</ol>
+
+</main>
+<footer>Source of truth: <code>resources/video/README.md</code>, <code>tools/build_video.py</code>. If a page and the code disagree, the code wins. Tell the author.</footer>
+</body>
+</html>
