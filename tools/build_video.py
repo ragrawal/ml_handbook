@@ -54,6 +54,7 @@ class Config:
         pace: Manual pace per scene from `[pace]`. These skip the automatic fit.
         sync: Per scene from `[sync]`: the second in the voice file where each block of the script
             starts. The first entry is 0. These scenes get one pace per block.
+        voice_db: Gain applied to the voice, in dB.
     """
 
     rel: str
@@ -62,6 +63,7 @@ class Config:
     tail: float
     pace: dict[str, float]
     sync: dict[str, list[float]]
+    voice_db: float = 0.0
 
     @property
     def source(self) -> Path:
@@ -147,6 +149,7 @@ def load_config(rel: str) -> Config:
         tail=float(data.get("tail", 1.0)),
         pace={k: float(v) for k, v in data.get("pace", {}).items()},
         sync={k: [float(t) for t in v] for k, v in data.get("sync", {}).items()},
+        voice_db=float(data.get("voice_db", 0.0)),
     )
 
 
@@ -159,9 +162,13 @@ class Channel:
         splash_start: Where in the track the splash sound starts, in seconds.
         bed_end: Where the music in the track ends, in seconds.
         loop_fade: Seconds cross-faded where the bed loops.
-        bed_fade_in: Seconds the bed takes to fade in when the first scene starts.
+        bed_fade_in: Seconds the bed takes to fade in. It starts this long before the splash ends, while
+            the splash sound fades out, so the music slides from one to the other.
         splash_lufs: Loudness of the splash sound.
         bed_lufs: Loudness of the bed, before the per-video `music_db`.
+        intro_lift_db: Extra level of the bed when it starts, in dB. It falls to 0 over `intro_s`, so the
+            music does not vanish after the splash and settles under the voice.
+        intro_s: Seconds the extra level holds before it falls to 0 over 3 s.
     """
 
     track: Path
@@ -171,6 +178,8 @@ class Channel:
     bed_fade_in: float
     splash_lufs: float
     bed_lufs: float
+    intro_lift_db: float = 0.0
+    intro_s: float = 7.0
 
 
 def load_channel() -> Channel:
@@ -197,6 +206,8 @@ def load_channel() -> Channel:
         bed_fade_in=float(data.get("bed_fade_in", 1.5)),
         splash_lufs=float(data.get("splash_lufs", -18.0)),
         bed_lufs=float(data.get("bed_lufs", -20.0)),
+        intro_lift_db=float(data.get("intro_lift_db", 0.0)),
+        intro_s=float(data.get("intro_s", 7.0)),
     )
 
 
@@ -442,7 +453,7 @@ def make_segment(cfg: Config, clip: Path, voice: Path | None, out: Path, fps: in
         The length of the segment in seconds.
     """
     digest = hashlib.sha1(clip.read_bytes() + (voice.read_bytes() if voice else b""))
-    digest.update(f"{cfg.lead}{cfg.tail}{fps}".encode())
+    digest.update(f"{cfg.lead}{cfg.tail}{fps}{cfg.voice_db}".encode())
     key_file = out.with_suffix(".key")
     if out.is_file() and key_file.is_file() and key_file.read_text() == digest.hexdigest():
         return duration(out)
@@ -451,7 +462,9 @@ def make_segment(cfg: Config, clip: Path, voice: Path | None, out: Path, fps: in
     total = max(clip_s, cfg.lead + voice_s + cfg.tail) if voice else clip_s
     audio_in = ["-i", str(voice)] if voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
     delay = int(cfg.lead * 1000)
-    a_filter = f"[1:a]adelay={delay}:all=1,aresample=48000,aformat=channel_layouts=stereo,apad[a]"
+    a_filter = (
+        f"[1:a]adelay={delay}:all=1,volume={cfg.voice_db}dB,aresample=48000,aformat=channel_layouts=stereo,apad[a]"
+    )
     v_filter = f"[0:v]fps={fps},tpad=stop_mode=clone:stop_duration={total - clip_s:.3f},format=yuv420p[v]"
     run(
         [
@@ -497,13 +510,13 @@ def channel_audio(ch: Channel, splash_s: float) -> tuple[Path, Path]:
     if sting.is_file() and bed.is_file() and key_file.is_file() and key_file.read_text() == key:
         return sting, bed
     cut = ["ffmpeg", "-y", "-loglevel", "error"]
-    fade_out = 0.8
+    fade_out = ch.bed_fade_in
     run(
         [*cut, "-ss", f"{ch.splash_start}", "-t", f"{splash_s:.3f}", "-i", str(ch.track), "-af",
-         f"afade=t=in:d=0.3,afade=t=out:st={splash_s - fade_out:.3f}:d={fade_out}", str(out / "sting_raw.wav")]
+         f"afade=t=in:d=0.3,afade=t=out:st={splash_s - fade_out:.3f}:d={fade_out}:curve=qsin", str(out / "sting_raw.wav")]
     )  # fmt: skip
     set_loudness(out / "sting_raw.wav", sting, ch.splash_lufs)
-    start = ch.splash_start + splash_s
+    start = ch.splash_start + splash_s - fade_out  # the bed starts under the end of the splash
     length, f = ch.bed_end - start, ch.loop_fade
     seam = (
         f"[0:a]atrim={f}:{length - f},asetpts=PTS-STARTPTS[mid];"
@@ -532,7 +545,7 @@ def join_and_mix(
         work: Folder for the list file and the joined video.
         final: The finished video to write.
         bed: The looping music bed.
-        bed_start: When the bed starts, in seconds (the end of the splash).
+        bed_start: When the bed starts, in seconds (the splash end minus the cross-fade).
     """
     listing = work / "segments.txt"
     listing.write_text("".join(f"file '{s.resolve()}'\n" for s in segments))
@@ -557,9 +570,11 @@ def join_and_mix(
     total = duration(joined)
     fade = 3.0
     mix = (
-        "[0:a]asplit=2[voice][side];"
-        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={cfg.music_db}dB,"
-        f"afade=t=in:d={ch.bed_fade_in},adelay={int(bed_start * 1000)}:all=1,"
+        f"[0:a]asplit=2[voice][side0];"
+        # the splash sound must not duck the music: only the voice listens (the splash ends at bed_start + the cross-fade)
+        f"[side0]volume=0:enable='lt(t,{bed_start + ch.bed_fade_in:.3f})'[side];"
+        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume='pow(10,({cfg.music_db}+{ch.intro_lift_db}*max(0,min(1,1-(t-{ch.intro_s})/3)))/20)':eval=frame,"
+        f"afade=t=in:d={ch.bed_fade_in}:curve=qsin,adelay={int(bed_start * 1000)}:all=1,"
         f"afade=t=out:st={total - fade:.3f}:d={fade}[music];"
         "[music][side]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=600[ducked];"
         "[voice][ducked]amix=inputs=2:duration=first:normalize=0[a]"
@@ -743,7 +758,7 @@ def main(
     opener = work / "00_splash.mp4"
     channel, splash_s, bed = build_splash(quality, opener)
     final = cfg.build / "final.mp4"
-    join_and_mix(cfg, channel, [opener, *segments], work, final, bed, splash_s)
+    join_and_mix(cfg, channel, [opener, *segments], work, final, bed, splash_s - channel.bed_fade_in)
     typer.echo(f"done: {final.relative_to(ROOT)} ({duration(final):.1f}s)")
 
 

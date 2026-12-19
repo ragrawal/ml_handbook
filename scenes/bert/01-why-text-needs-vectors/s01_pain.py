@@ -63,17 +63,17 @@ class Pain(VideoScene):
         arrow_in = Arrow(house.get_right(), model.get_left(), buff=0.2)
         arrow_out = Arrow(model.get_right(), price.get_left(), buff=0.2)
 
-        self.play(FadeIn(model))
-        self.play(Write(formula))
-        self.play(Create(roof), Create(body), run_time=1.2)
-        self.play(Write(features))
-        self.play(Create(arrow_in))
+        self.play(FadeIn(model), run_time=0.6)
+        self.play(Write(formula), run_time=1.2)
+        self.play(Create(roof), Create(body), run_time=0.8)
+        self.play(Write(features), run_time=0.8)
+        self.play(Create(arrow_in), run_time=0.5)
         flow = [t.copy().animate.scale(0.5).move_to(model).set_opacity(0) for t in feature_texts]
-        self.play(*flow, run_time=1.2)
-        self.play(Create(arrow_out), Write(price))
+        self.play(*flow, run_time=0.8)
+        self.play(Create(arrow_out), Write(price), run_time=0.6)
         note = caption("Numbers go in, a number comes out.")
-        self.play(FadeIn(note))
-        self.hold(3)
+        self.play(FadeIn(note), run_time=0.5)
+        self.hold(2)
 
         self.block()  # Block 2: A lot of what we know is not a number [cues 51e899c0 words 5e5718ef]
         pipeline = VGroup(house, model, price, arrow_in, arrow_out)
@@ -86,7 +86,7 @@ class Pain(VideoScene):
         description = description_card().move_to((-3.4, -1.3, 0))
         photo = photo_card().move_to((3.4, -1.3, 0))
         self.play(FadeIn(description), FadeIn(photo))
-        self.hold(6)
+        self.hold(2)
 
         self.block()  # Block 3: Text just bounces off [cues 17679006 words 6551e218]
         self.play(description.animate.move_to((-3.4, -0.3, 0)), rate_func=there_and_back, run_time=1.6)
@@ -108,4 +108,4 @@ class Pain(VideoScene):
         self.hold(4)
 
         self.block()  # Block 4: Where this series goes [cues 5ddf6cda words 436c8daa]
-        self.hold(8)  # plain fade into scene 2: the picture stays while the series is introduced
+        self.hold(6)  # plain fade into scene 2: the picture stays while the series is introduced

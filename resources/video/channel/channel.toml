@@ -11,6 +11,8 @@ splash_start = 10.5
 bed_end = 179.0
 
 loop_fade = 4.0     # the bed loops; this many seconds are cross-faded at the seam
-bed_fade_in = 1.5   # the bed fades in over this many seconds when the first scene starts
-splash_lufs = -18   # loudness of the splash sound (the voice files are about -20)
+bed_fade_in = 4.0   # the splash sound fades out and the bed fades in over this many seconds, overlapping
+splash_lufs = -15   # loudness of the splash sound (the voice files are about -20)
 bed_lufs = -20      # loudness of the bed before the per-video music_db is applied
+intro_lift_db = 24   # the bed starts this many dB louder than music_db, so it does not vanish after the splash
+intro_s = 5.0        # it holds for this many seconds, then falls to music_db over 3 s (the voice starts about 6 s in)

@@ -69,11 +69,16 @@ class WordsAsVectors(VideoScene):
             put_left(Text(v, font=MONO, font_size=26, color=KEY_COLORS[v]), -4.2, top - i * row_h)
             for i, v in enumerate(HOUSES)
         ]
-        self.play(FadeOut(description), FadeIn(head_house), FadeIn(head_value))
-        self.play(LaggedStart(*[FadeIn(VGroup(n, v)) for n, v in zip(names, values, strict=True)], lag_ratio=0.15))
+        self.play(FadeOut(description), FadeIn(head_house), FadeIn(head_value), run_time=0.5)
+        self.play(
+            LaggedStart(*[FadeIn(VGroup(n, v)) for n, v in zip(names, values, strict=True)], lag_ratio=0.15),
+            run_time=1.2,
+        )
         repeats = [t for v, t in zip(HOUSES, values, strict=True) if HOUSES.count(v) > 1]
         self.play(
-            *[Indicate(t, color=HI) for t in repeats], Transform(cap, caption("Many houses share the same value."))
+            *[Indicate(t, color=HI) for t in repeats],
+            Transform(cap, caption("Many houses share the same value.")),
+            run_time=0.8,
         )
         self.hold(2)
 

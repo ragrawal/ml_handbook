@@ -56,7 +56,7 @@ What changed against the earlier draft, and what the author should decide. Delet
 @note Illustrative numbers: 28, 1,500, 2 and $412K. The values of β and θ are not shown.
 @note Use Text, not MathTex (no LaTeX). The Greek letters are plain Unicode.
 
-At the heart of ML models are numerical equations, and these handle numbers easily. Given the age, size and bedrooms of a house, a model can be trained to predict its price.
+At the heart of ML models are numerical equations, and these handle numbers easily. 
 
 ### Block 2: A lot of what we know is not a number
 
@@ -65,9 +65,7 @@ At the heart of ML models are numerical equations, and these handle numbers easi
   ("Oceanfront" and "school" in yellow), and a "photo" card with a simple picture icon.
 @note Photo card: a rectangle with a sun and a hill. It only appears here and is not used again. Text is the subject of the series.
 
-But a lot of the information in the world exists as text and images. A listing can have a description, something like: "Oceanfront, near the school."
-
-That one line is an important signal for the price, and we cannot ignore it.
+But a lot of the information in the world exists as text and images. 
 
 ### Block 3: Text just bounces off
 
@@ -76,13 +74,13 @@ That one line is an important signal for the price, and we cannot ignore it.
   Red caption: "Models like this are not built to take text directly."
 @note Show the bounce first, then draw the connector. The failure comes before the explanation.
 
-But the numerical equations at the heart of ML models cannot handle text. So how do we deal with text in ML models?
+The numerical equations cannot directly handle these text and images. 
 
 ### Block 4: Where this series goes
 
 @manim Plain fade into scene 2.
 
-In this series of videos, we will see how text becomes meaningful numbers that ML models can use. Along the way, we will build BERT, one of the earlist modern language models.
+In this video we will develop a conceptual understanding how text can be converted into meaningful numbers and what are the challenges we face along the way. By the end of this series, we will build a small replica of large language model.
 
 ## Scene 2: Words as vectors (about 110 s)
 
@@ -92,7 +90,8 @@ In this series of videos, we will see how text becomes meaningful numbers that M
   only a few fixed values." The card fades as the table of the next block appears.
 @note Scenes are independent. Scene 2 draws the card again; it does not carry it over from scene 1. The last frame of scene 1 is a fade, so the redraw looks continuous.
 
-Before we deal with whole paragraphs of text, let's first understand how to handle a textual categorical value, that is, a field that can only take a few fixed text values. Assume one of the fields in the housing data is "front view". It can have values such as ocean front, river front, school, playground, park and mountain.
+Before we deal with textual sentences and paragraphs, let's first understand how to handle a categorical value. Assume you have a housing dataset and one of the fields is front view. It can fixed list of values such as ocean front, school, playground, etc. 
+
 
 ### Block 2: Eight houses, repeated values
 
@@ -100,14 +99,14 @@ Before we deal with whole paragraphs of text, let's first understand how to hand
 @manim The two "ocean front" rows and the two "school" rows pulse yellow. Caption: "Many houses share the same value."
 @note Six distinct values over eight rows, so exactly two values repeat. Suggested rows: ocean front, school, river front, ocean front, playground, school, park, mountain.
 
-Here are eight houses, each with a front view.
+Here are eight houses with different front view.
 
 ### Block 3: Collect the unique values
 
 @manim Each value is copied to a "unique values" list on the right. A repeat flies to the entry that is already there
   and fades. Six entries remain.
 
-To use this column in an ML model, one idea is to give each value a number. The first step is to collect the unique values. There are six.
+Knowing the front view of the house is important for price prediction. But how do we convert this into a number. One idea might be to give each word a unique number. We can start with identifying unique values
 
 ### Block 4: Give each key an index
 
@@ -116,7 +115,7 @@ To use this column in an ML model, one idea is to give each value a number. The 
   order."
 @note Order of first appearance in the table, not alphabetical. Keep it the same in block 6 (river front 2, ocean front 0, mountain 5, playground 3).
 
-Now we give each key an index. We simply go down the list in order, starting at zero.
+Now each word is simply assigned index number.
 
 ### Block 5: A key for the unknown
 
@@ -124,7 +123,8 @@ Now we give each key an index. We simply go down the list in order, starting at 
   seventh entry, `[UNK]` (light grey), is added at the bottom of the list with index 6. Caption: "Keep one extra key for
   anything unknown: [UNK]." An arrow points from "lake front" to `[UNK]`; then both fade.
 
-To handle values that were not in our training data, we also add a placeholder key, [UNK], and give it an index too.
+To handle words that were not in our training data, we also add a placeholder value, [UNK], and assign it a number too.
+
 
 ### Block 6: Why the index alone is not enough
 
@@ -136,7 +136,7 @@ To handle values that were not in our training data, we also add a placeholder k
   enough. What if each value is its own dimension?"
 @note The last caption sets up block 7. Keep "dimension" in the caption only. The words say "vector in a multidimensional space".
 
-We could stop here and replace every value with its index. In general, this does not work, because these numbers carry no meaning, and it is hard for a model to make sense of them. For example, the difference between river front and ocean front is 2, and so is the difference between mountain and playground. But we know that river front and ocean front are much closer to each other than mountain and playground are. An index is only a name. The difference between two indexes means nothing.
+We could stop here and replace every word with its numerical representation. However this approach doesn't work. The numbers carry no meaning. For example, the difference between river front and ocean front is 2, and so is the difference between mountain and playground. But we know that river front and ocean front are much closer to each other than mountain and playground are. The numerical representation of text is completely random and has no meanining to it that a model can leverage easily. 
 
 ### Block 7: What if each value is a vector?
 
@@ -147,7 +147,7 @@ We could stop here and replace every value with its index. In general, this does
 @note Illustrative positions, picked by hand to make the point. They are not learned. Scene 3, block 4 says so out loud.
 @note Check every label on a frame. Four arrows in a corner is where labels collide.
 
-So what if we stop using a single number and think of a multidimensional space instead? Each word can be represented as a vector in that space. Similar values sit close to each other, and different values are far apart.
+One way to address this problem is thinking of each word as a vector in multidimensional space. Similar words such as ocean front and river front are close to each other and words that mean very different things are far apart.
 
 ## Scene 3: Three challenges (about 115 s)
 
@@ -157,7 +157,7 @@ So what if we stop using a single number and think of a multidimensional space i
   "1 Scale", "2 Learning the vectors", "3 One word, many meanings". The first is highlighted yellow when the next block starts.
 @note The row on screen is the map for the rest of the video. Keep it along the top, so it never collides with the pictures. The problem being discussed is yellow.
 
-While this looks like a great idea, there are a few challenges we have to work through. Let me give you three.
+While representing words as vector is a great idea, as we think about sentences and paragraphs, there are few challenges. 
 
 ### Block 2: Scale
 
@@ -176,7 +176,7 @@ First, scale. English has more than five hundred thousand words, and many words 
   The pieces on screen must be exactly the tokenizer's output.
 @note NEW SPOKEN TEXT: the sentence about the example. Cut it if the example is dropped.
 
-The way out is to break a large chunk of text into smaller pieces from a fixed vocabulary. This process is called tokenization. For example, a sentence gets cut into pieces, and a word that is not in the vocabulary is built from smaller pieces. In the next video we will look at tokenization in detail. It is the first step of building a language model.
+In the next video, we will see how tokenization solves this problem by cutting sentences into small pieces of known tokens. Tokenization is the first step towards leveraging textual data in our models. 
 
 ### Block 4: Learning the vectors
 
@@ -184,7 +184,7 @@ The way out is to break a large chunk of text into smaller pieces from a fixed v
 @manim A small grey tag appears at the side: "Word2Vec" (a name only, no diagram).
 @note Say once that the earlier positions were made up. Word2Vec is a name to remember, not something we explain in this video.
 
-Second, learning the vectors. We talked about representing each word as a vector, but we have no idea how to find those vectors. The positions I drew were picked by hand. A lot of NLP research in the last decade has focused on this problem, and we will come to it in later videos. Models like Word2Vec laid the foundation for this work.
+Second is how do we learn vector representation of words. For small set of tokens, we can potentially hand pick vector positions. But this is not possible for thousands of words. Hence we need a way to learn these vector representation of words.  A lot of NLP research in the last decade has focused on this problem. Models like Word2Vec laid the foundation for this work.
 
 ### Block 5: One word, many meanings
 
@@ -197,7 +197,7 @@ Second, learning the vectors. We talked about representing each word as a vector
 @note The angles and the colours are illustrative. Nothing here is computed from a model. The point is that the same word gets a different vector in each sentence.
 @note Each copy turns slowly (about 2 s). The turn starts when its sentence appears, not before. Keep both sentences on screen to the end of the block.
 
-Third, one word can have different meanings. Consider two sentences: "I was sitting near the river bank" and "I deposited money in the bank". The word "bank" is in both, but it means very different things. So the vector for a word cannot be fixed. It has to be computed from the words around it. This is the foundation of modern language models.
+Lastly the same word can have different meaning in different context. For instance, consider the setence "I was sitting near the river bank" and "I deposited money in the bank". The word "bank" is in both, but it means very different things and so it's vector representation should be also different. This is the foundation of modern language models.
 
 ### Block 6: The hook to the next video
 

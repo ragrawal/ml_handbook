@@ -1,5 +1,6 @@
 # Settings for tools/build_video.py. The music track is set for the whole channel in resources/video/channel/channel.toml.
-music_db = -20   # music level under the voice, in dB (about 18 dB below the voice)
+music_db = -29   # music level under the voice, in dB (was -25, too loud)
+voice_db = 3     # extra gain on the voice, in dB
 lead = 0.5       # quiet seconds before the voice starts in a scene
 tail = 1.0       # quiet seconds after the voice ends in a scene
 
@@ -12,4 +13,6 @@ tail = 1.0       # quiet seconds after the voice ends in a scene
 # One list per scene: the second in the voice file where each block starts (the first is always 0).
 # The scene calls self.block() at the start of each block. Find the times with tools/transcribe.py.
 [sync]
-# Scenes were rebuilt from the new script (01_pain, 02_words_as_vectors, 03_challenges): run polish-video after the voice is recorded.
+01_pain = [0.0, 8.4, 13.5, 19.3]
+02_words_as_vectors = [0.0, 20.0, 23.4, 41.1, 45.5, 56.7, 93.4]
+03_challenges = [0.0, 9.3, 28.9, 45.2, 74.7, 99.0]   # block 6: closing line only; the "next video" hook is said in block 3
