@@ -1,0 +1,50 @@
+title: 'Video 2 of 3: What should a token be?'
+goal: 'Series: build a small BERT from scratch. Chapter 6 (tokenizer), part 2.
+
+  One question: what do we cut text into?
+
+  The "aha": words are too big and characters are too small, so let the data
+
+  pick the pieces.
+
+  Length: about 9 minutes, about 1,300 spoken words. Times are rough.
+
+  Notebook link in the description. No code on screen.
+
+
+  Skeleton: pain -> try -> it breaks -> idea (repeated) -> payoff and hook.
+
+
+  Follow `resources/video/bert/README.md` for colours, objects and technical rules.
+  Target length: about 9 minutes. Idea in one line: every choice of piece size breaks
+  in a way you can
+
+  see. Then BPE finds the middle by counting pairs. All ids, counts and vocabulary
+  sizes come from the notebook''s code,
+
+  not typed by hand.'
+audience: ''
+target_length: ''
+notes: ''
+scenes:
+- recap-and-the-pain-60-s-01
+- first-try-the-simplest-tokenizer-60-s-02
+- it-breaks-a-new-word-80-s-03
+- the-idea-break-it-into-pieces-we-know-40-s-04
+- the-other-extreme-characters-50-s-05
+- the-idea-let-the-data-pick-the-pieces-70-s-06
+- using-it-longest-match-first-60-s-07
+- payoff-and-hook-40-s-08
+removed: []
+settings:
+  music_mode: channel
+  music_file: ''
+  music_db: -14
+  voice_db: 0
+  lead: 0.5
+  tail: 1
+  fit_voice: true
+  hold_scale: 1
+  quality: h
+  require_voice: true
+legacyProject: bert/02-what-is-a-token

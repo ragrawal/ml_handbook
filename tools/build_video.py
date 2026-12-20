@@ -29,9 +29,11 @@ from pathlib import Path
 from typing import Annotated, NamedTuple, cast
 
 import typer
+from script import REMOVED_SCENE, SCENE
 
 ROOT = Path(__file__).resolve().parents[1]
 QUALITY: dict[str, tuple[str, int]] = {"l": ("480p15", 15), "m": ("720p30", 30), "h": ("1080p60", 60)}
+MUSIC_FILE = re.compile(r"track-[0-9a-f]{32}-([a-z0-9-]+)\.(?:m4a|mp3|wav|flac|ogg|aiff)")
 SPLASH = ROOT / "scenes/channel/splash/unboxing_ml_intro.py"
 SPLASH_CLASS = "UnboxingMLIntro"
 MAX_PACE = 12.0
@@ -55,6 +57,10 @@ class Config:
         sync: Per scene from `[sync]`: the second in the voice file where each block of the script
             starts. The first entry is 0. These scenes get one pace per block.
         voice_db: Gain applied to the voice, in dB.
+        fit_voice: Fit animation holds to narration when enabled.
+        hold_scale: Multiplier for holds that have no fitted or manual pace.
+        music_mode: Mix the channel bed, a project track, or no bed.
+        music_file: File name of a track in the project's music directory.
     """
 
     rel: str
@@ -64,6 +70,10 @@ class Config:
     pace: dict[str, float]
     sync: dict[str, list[float]]
     voice_db: float = 0.0
+    fit_voice: bool = True
+    hold_scale: float = 1.0
+    music_mode: str = "channel"
+    music_file: str = ""
 
     @property
     def source(self) -> Path:
@@ -98,20 +108,27 @@ class Scene:
     cls: str
 
 
-def find_scenes(cfg: Config) -> list[Scene]:
-    """Lists the scene files of a video in play order.
+def find_scenes(cfg: Config, *, script_text: str | None = None) -> list[Scene]:
+    """List the video’s available scene files in play order.
 
     A file `s02_one_hot.py` is scene `02_one_hot` and holds the class `OneHot`.
 
     Args:
         cfg: The video settings.
+        script_text: Script snapshot when the caller already has it.
 
     Returns:
         The scenes, ordered by number.
 
     Raises:
-        typer.BadParameter: If the folder has no scene files.
+        typer.BadParameter: If the folder has no active scene files.
     """
+    if script_text is None:
+        script_file = cfg.resources / "script.md"
+        script_text = script_file.read_text() if script_file.is_file() else ""
+    lines = script_text.splitlines()
+    removed = {int(match[1]) for line in lines if (match := REMOVED_SCENE.match(line))}
+    removed.difference_update(int(match[1]) for line in lines if (match := SCENE.match(line)))
     scenes = [
         Scene(
             name=p.stem[1:],
@@ -120,17 +137,19 @@ def find_scenes(cfg: Config) -> list[Scene]:
             cls="".join(w.title() for w in p.stem[4:].split("_")),
         )
         for p in sorted(cfg.source.glob("s[0-9][0-9]_*.py"))
+        if int(p.stem[1:3]) not in removed
     ]
     if not scenes:
-        raise typer.BadParameter(f"no sNN_<name>.py files in {cfg.source.relative_to(ROOT)}")
+        raise typer.BadParameter(f"no active sNN_<name>.py scenes in {cfg.source.relative_to(ROOT)}")
     return scenes
 
 
-def load_config(rel: str) -> Config:
+def load_config(rel: str, *, require_toml: bool = True) -> Config:
     """Reads `resources/video/<rel>/video.toml`.
 
     Args:
         rel: Path of the video below `scenes/`.
+        require_toml: Require video.toml when loading settings for a render.
 
     Returns:
         The settings, with defaults for what the file leaves out.
@@ -139,17 +158,24 @@ def load_config(rel: str) -> Config:
         typer.BadParameter: If the folder or its `video.toml` does not exist.
     """
     toml_path = ROOT / "resources/video" / rel / "video.toml"
-    if not toml_path.is_file():
+    if require_toml and not toml_path.is_file():
         raise typer.BadParameter(f"missing {toml_path.relative_to(ROOT)}")
-    data = tomllib.loads(toml_path.read_text())
+    data = tomllib.loads(toml_path.read_text()) if toml_path.is_file() else {}
+    production_path = toml_path.with_name("production.json")
+    production = json.loads(production_path.read_text()) if production_path.is_file() else {}
+    values = {**data, **production}
     return Config(
         rel=rel,
-        music_db=float(data.get("music_db", -14.0)),
-        lead=float(data.get("lead", 0.5)),
-        tail=float(data.get("tail", 1.0)),
+        music_db=float(values.get("music_db", -14.0)),
+        lead=float(values.get("lead", 0.5)),
+        tail=float(values.get("tail", 1.0)),
         pace={k: float(v) for k, v in data.get("pace", {}).items()},
         sync={k: [float(t) for t in v] for k, v in data.get("sync", {}).items()},
-        voice_db=float(data.get("voice_db", 0.0)),
+        voice_db=float(values.get("voice_db", 0.0)),
+        fit_voice=bool(values.get("fit_voice", True)),
+        hold_scale=float(values.get("hold_scale", 1.0)),
+        music_mode=str(values.get("music_mode", "channel")),
+        music_file=str(values.get("music_file", "")),
     )
 
 
@@ -534,7 +560,7 @@ def channel_audio(ch: Channel, splash_s: float) -> tuple[Path, Path]:
 
 
 def join_and_mix(
-    cfg: Config, ch: Channel, segments: list[Path], work: Path, final: Path, bed: Path, bed_start: float
+    cfg: Config, ch: Channel, segments: list[Path], work: Path, final: Path, bed: Path | None, bed_start: float
 ) -> None:
     """Joins the segments and lays the music under the voice.
 
@@ -544,7 +570,7 @@ def join_and_mix(
         segments: The segment files in play order.
         work: Folder for the list file and the joined video.
         final: The finished video to write.
-        bed: The looping music bed.
+        bed: The looping music bed, or None for narration and splash audio only.
         bed_start: When the bed starts, in seconds (the splash end minus the cross-fade).
     """
     listing = work / "segments.txt"
@@ -567,34 +593,80 @@ def join_and_mix(
             str(joined),
         ]
     )
-    total = duration(joined)
-    fade = 3.0
-    mix = (
-        f"[0:a]asplit=2[voice][side0];"
-        # the splash sound must not duck the music: only the voice listens (the splash ends at bed_start + the cross-fade)
-        f"[side0]volume=0:enable='lt(t,{bed_start + ch.bed_fade_in:.3f})'[side];"
-        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume='pow(10,({cfg.music_db}+{ch.intro_lift_db}*max(0,min(1,1-(t-{ch.intro_s})/3)))/20)':eval=frame,"
-        f"afade=t=in:d={ch.bed_fade_in}:curve=qsin,adelay={int(bed_start * 1000)}:all=1,"
-        f"afade=t=out:st={total - fade:.3f}:d={fade}[music];"
-        "[music][side]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=600[ducked];"
-        "[voice][ducked]amix=inputs=2:duration=first:normalize=0[a]"
-    )
-    mixed = work / "mixed.wav"
-    run(
-        [
-            "ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-stream_loop", "-1", "-i", str(bed),
-            "-filter_complex", mix, "-map", "[a]", "-t", f"{total:.3f}", str(mixed),
-        ]
-    )  # fmt: skip
+    source = joined
+    if bed:
+        total = duration(joined)
+        fade = min(3.0, total)
+        mix = (
+            f"[0:a]asplit=2[voice][side0];"
+            # the splash sound must not duck the music: only the voice listens (the splash ends at bed_start + the cross-fade)
+            f"[side0]volume=0:enable='lt(t,{bed_start + ch.bed_fade_in:.3f})'[side];"
+            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume='pow(10,({cfg.music_db}+{ch.intro_lift_db}*max(0,min(1,1-(t-{ch.intro_s})/3)))/20)':eval=frame,"
+            f"afade=t=in:d={ch.bed_fade_in}:curve=qsin,adelay={int(bed_start * 1000)}:all=1,"
+            f"afade=t=out:st={total - fade:.3f}:d={fade}[music];"
+            "[music][side]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=600[ducked];"
+            "[voice][ducked]amix=inputs=2:duration=first:normalize=0[a]"
+        )
+        source = work / "mixed.wav"
+        run(
+            [
+                "ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-stream_loop", "-1", "-i", str(bed),
+                "-filter_complex", mix, "-map", "[a]", "-t", f"{total:.3f}", str(source),
+            ]
+        )  # fmt: skip
     # One fixed gain for the whole file. (loudnorm in one pass would boost the quiet splash.)
-    gain = LOUDNESS_TARGET - loudness(mixed)
+    gain = LOUDNESS_TARGET - loudness(source)
     run(
         [
-            "ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-i", str(mixed),
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-i", str(source),
             "-map", "0:v", "-map", "1:a", "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", str(final),
         ]
     )  # fmt: skip
+
+
+def project_bed(cfg: Config, channel: Channel, channel_bed: Path, work: Path) -> Path | None:
+    """Select and normalize the project's background audio.
+
+    Args:
+        cfg: Per-video music settings.
+        channel: Shared loudness and loop settings.
+        channel_bed: The channel's prepared music bed.
+        work: Directory for cached project audio.
+
+    Returns:
+        Music ready for looping, or None when the bed is disabled.
+
+    Raises:
+        typer.BadParameter: If the custom track is missing or too short.
+    """
+    if cfg.music_mode == "off":
+        return None
+    if cfg.music_mode != "custom":
+        return channel_bed
+    track = cfg.resources / "music" / cfg.music_file
+    if not MUSIC_FILE.fullmatch(cfg.music_file) or not track.is_file():
+        raise typer.BadParameter("Select an uploaded background track in Video settings.")
+    bed = work / "project_bed.wav"
+    key_file = bed.with_suffix(".key")
+    key = f"{cfg.music_file}:{track.stat().st_mtime_ns}:{channel.loop_fade}:{channel.bed_lufs}"
+    if bed.is_file() and key_file.is_file() and key_file.read_text() == key:
+        return bed
+    length = duration(track)
+    if length < 1.0:
+        raise typer.BadParameter("A background track needs at least one second of audio.")
+    fade = min(channel.loop_fade, length / 4)
+    seam = (
+        f"[0:a]atrim={fade}:{length - fade},asetpts=PTS-STARTPTS[mid];"
+        f"[0:a]atrim={length - fade}:{length},asetpts=PTS-STARTPTS[tail];"
+        f"[0:a]atrim=0:{fade},asetpts=PTS-STARTPTS[head];"
+        f"[tail][head]acrossfade=d={fade}[x];[mid][x]concat=n=2:v=0:a=1[a]"
+    )
+    raw = work / "project_bed_raw.wav"
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(track), "-filter_complex", seam, "-map", "[a]", str(raw)])
+    set_loudness(raw, bed, channel.bed_lufs)
+    key_file.write_text(key)
+    return bed
 
 
 def build_splash(quality: str, out: Path) -> tuple[Channel, float, Path]:
@@ -617,7 +689,9 @@ def build_splash(quality: str, out: Path) -> tuple[Channel, float, Path]:
     return channel, splash_s, bed
 
 
-def report(cfg: Config, scene: Scene, clip_s: float, voice: Path | None, pace: list[float], total: float) -> None:
+def report(
+    cfg: Config, scene: Scene, clip_s: float, voice: Path | None, pace: list[float], total: float, fit: bool
+) -> None:
     """Prints one row of the result table.
 
     Args:
@@ -627,8 +701,13 @@ def report(cfg: Config, scene: Scene, clip_s: float, voice: Path | None, pace: l
         voice: The voice file, if any.
         pace: The pace used for the scene: one number, or one per block.
         total: The length of the segment.
+        fit: Whether voice fitting was enabled for the build.
     """
-    how = "manual" if scene.name in cfg.pace else "sync" if scene.name in cfg.sync else "fit" if voice else "-"
+    how = "written"
+    if scene.name in cfg.pace:
+        how = "manual"
+    elif voice and fit:
+        how = "sync" if scene.name in cfg.sync else "fit"
     shown = f"{pace[0]:>7.2f}" if len(pace) == 1 else f"{'blocks':>7}"
     typer.echo(
         f"{scene.name:<14}{clip_s:>9.1f}s{(duration(voice) if voice else 0):>7.1f}s"
@@ -686,6 +765,8 @@ def main(
     fit: Annotated[bool, typer.Option(help="Stretch each scene's holds to its voice-over length")] = True,
     splash: Annotated[bool, typer.Option("--splash", help="Build only the splash, with its sound")] = False,
     music: Annotated[bool, typer.Option(help="Put the background music under a --scene preview")] = True,
+    visual_only: Annotated[bool, typer.Option(help="Preview a scene without recorded voice or voice timing")] = False,
+    draft_output: Annotated[bool, typer.Option(help="Save the full build as draft.mp4")] = False,
 ) -> None:
     """Builds `build/video/<video>/final.mp4`, or with --scene one preview clip, or with --splash the splash.
 
@@ -696,12 +777,16 @@ def main(
         fit: Whether to stretch each scene to its voice.
         splash: Build only the splash with its sound into `build/video/channel/splash/splash.mp4`.
         music: With --scene, mix the music bed under the voice. A scene with no voice file stays silent.
+        visual_only: With --scene, render at the written pace and save a silent preview separately.
+        draft_output: Save the full build separately from final.mp4.
 
     Raises:
         typer.BadParameter: If the quality is unknown, or no video is given without --splash.
     """
     if quality not in QUALITY:
         raise typer.BadParameter("use l, m or h")
+    if visual_only and (not scene or splash):
+        raise typer.BadParameter("--visual-only requires --scene")
     if splash:
         out = ROOT / "build/video/channel/splash/splash.mp4"
         build_splash(quality, out)
@@ -714,21 +799,55 @@ def main(
     scenes = find_scenes(cfg)
     if scene:
         scenes = [pick(scenes, scene)]
+    if visual_only:
+        sc = scenes[0]
+        work = cfg.build / "visual"
+        work.mkdir(parents=True, exist_ok=True)
+        media = work / "media" / sc.name
+        marks = media / "marks.json"
+        clip = render_manim(
+            sc.script,
+            sc.cls,
+            quality,
+            media,
+            cfg.pace.get(sc.name, cfg.hold_scale),
+            marks,
+        )
+        out = work / f"{sc.name}.mp4"
+        make_segment(cfg, clip, None, out, fps)
+        length = duration(out)
+        poster = out.with_suffix(".jpg")
+        if not poster.is_file() or poster.stat().st_mtime_ns < out.stat().st_mtime_ns:
+            run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{min(4.0, length / 3):.3f}", "-i", str(out),
+                 "-frames:v", "1", "-vf", "scale=854:-2", "-q:v", "3", str(poster)]
+            )  # fmt: skip
+        published_marks = out.with_suffix(".marks.json")
+        if marks.is_file():
+            marks.replace(published_marks)
+        else:
+            published_marks.unlink(missing_ok=True)
+        typer.echo(f"done: {out.relative_to(ROOT)} ({length:.1f}s)")
+        return
     voices = {sc.name: duration(v) for sc in scenes if (v := find_voice(cfg, sc.name))}
-    paces = fit_paces(cfg, scenes, voices) if fit and voices else {n: [v] for n, v in cfg.pace.items()}
+    effective_fit = fit and cfg.fit_voice
+    paces = fit_paces(cfg, scenes, voices) if effective_fit and voices else {n: [v] for n, v in cfg.pace.items()}
+    default_pace = [cfg.hold_scale]
 
     typer.echo("rendering scenes...")
 
     def render(sc: Scene) -> Path:
         marks = cfg.build / "media" / sc.name / "marks.json"
-        return render_manim(sc.script, sc.cls, quality, cfg.build / "media" / sc.name, paces.get(sc.name, [1.0]), marks)
+        return render_manim(
+            sc.script, sc.cls, quality, cfg.build / "media" / sc.name, paces.get(sc.name, default_pace), marks
+        )
 
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
         clips = list(pool.map(render, scenes))
 
     work = cfg.build / ("preview" if scene else "work")
     work.mkdir(parents=True, exist_ok=True)
-    scene_music = bool(scene) and music and find_voice(cfg, scenes[0].name) is not None
+    scene_music = bool(scene) and music and cfg.music_mode != "off" and scenes[0].name in voices
     parts = work / "parts" if scene_music else work
     parts.mkdir(parents=True, exist_ok=True)
     typer.echo(f"{'scene':<14}{'animation':>10}{'voice':>8}{'pace':>7} {'by':<7}{'frozen':>6}")
@@ -737,8 +856,10 @@ def main(
         voice = find_voice(cfg, sc.name)
         segments.append(parts / f"{sc.name}.mp4")
         total = make_segment(cfg, clip, voice, segments[-1], fps)
-        report(cfg, sc, duration(clip), voice, paces.get(sc.name, [1.0]), total)
-        report_blocks(cfg, sc, cfg.build / "media" / sc.name / "marks.json", paces.get(sc.name, [1.0]))
+        pace = paces.get(sc.name, default_pace)
+        report(cfg, sc, duration(clip), voice, pace, total, effective_fit)
+        if effective_fit and voice and sc.name not in cfg.pace:
+            report_blocks(cfg, sc, cfg.build / "media" / sc.name / "marks.json", pace)
     if scene_music:
         channel = load_channel()
         splash_s = duration(render_manim(SPLASH, SPLASH_CLASS, quality, ROOT / "build/video/channel/splash/media"))
@@ -746,19 +867,26 @@ def main(
         tmp = work / "tmp"
         tmp.mkdir(exist_ok=True)
         out = work / f"{scenes[0].name}.mp4"
-        join_and_mix(cfg, channel, segments, tmp, out, bed, 0.0)
+        join_and_mix(cfg, channel, segments, tmp, out, project_bed(cfg, channel, bed, tmp), 0.0)
         typer.echo(f"done: {out.relative_to(ROOT)} (with music)")
         return
     if scene:
-        why = "no voice file, so no music" if music else "--no-music"
-        typer.echo(f"done: {segments[0].relative_to(ROOT)} ({why})")
+        typer.echo(f"done: {segments[0].relative_to(ROOT)} (no background music)")
         return
 
     typer.echo("rendering splash...")
     opener = work / "00_splash.mp4"
     channel, splash_s, bed = build_splash(quality, opener)
-    final = cfg.build / "final.mp4"
-    join_and_mix(cfg, channel, [opener, *segments], work, final, bed, splash_s - channel.bed_fade_in)
+    final = cfg.build / ("draft.mp4" if draft_output else "final.mp4")
+    join_and_mix(
+        cfg,
+        channel,
+        [opener, *segments],
+        work,
+        final,
+        project_bed(cfg, channel, bed, work),
+        splash_s - channel.bed_fade_in,
+    )
     typer.echo(f"done: {final.relative_to(ROOT)} ({duration(final):.1f}s)")
 
 

@@ -1,0 +1,35 @@
+{
+  "selected": "take-001.m4a",
+  "takes": {
+    "take-001.m4a": {
+      "words": {
+        "beat-01": "ec007c1536b8e1d86ed3b3ba56c73089fb6b6fa691ba302b23350619a53105ba",
+        "beat-02": "0b3ee8667cf87a705b294373cbebe37610b4ee8bbb11373b9c4a15fef268f4ef",
+        "beat-03": "766f26e695844ba8c506984b424df1c00e065f3d1428f1a0823916796daa170e",
+        "beat-04": "9ea6b98b2d82e28a7409369a04e224a43b088fe47e613acb7e2076041dfacbcd"
+      },
+      "order": [
+        "beat-01",
+        "beat-02",
+        "beat-03",
+        "beat-04"
+      ],
+      "audio": "0c2aa48a71554a58d1fc7686e59409910e393981675dca50f8aa9db6d8a75ed2"
+    }
+  },
+  "sync": {
+    "take": "take-001.m4a",
+    "order": [
+      "beat-01",
+      "beat-02",
+      "beat-03",
+      "beat-04"
+    ],
+    "starts": [
+      0.0,
+      8.4,
+      13.5,
+      19.3
+    ]
+  }
+}

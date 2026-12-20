@@ -1,0 +1,53 @@
+title: 'Video 3 of 3: Making tokens fit a model'
+goal: 'Series: build a small BERT from scratch. Chapter 6 (tokenizer), part 3.
+
+  One question: what does a model need besides the pieces?
+
+  The "aha": every special token exists to solve one specific problem.
+
+  Length: about 6 minutes, about 900 spoken words. Times are rough.
+
+  Notebook link in the description. No code on screen.
+
+
+  Skeleton: pain -> try -> it breaks -> idea (repeated) -> payoff and hook.
+
+  Order follows the problems, not the notebook: batch first because it is the
+
+  most concrete, then each special token as the next problem appears.
+
+
+  Follow `resources/video/bert/README.md` for colours, objects and technical rules.
+  Target length: about 6 minutes. Idea in one line: each special token arrives because
+  a problem just
+
+  appeared on screen. Show the problem first, then the token. All ids, counts and
+  matrices come from the notebook''s
+
+  code, not typed by hand.'
+audience: ''
+target_length: ''
+notes: ''
+scenes:
+- recap-and-the-pain-40-s-01
+- first-try-stack-them-50-s-02
+- it-breaks-again-the-model-may-read-the-filler-40-s-03
+- new-pain-one-vector-for-a-whole-sentence-45-s-04
+- new-pain-two-sentences-at-once-50-s-05
+- new-pain-training-by-hiding-words-40-s-06
+- the-idea-one-token-one-problem-30-s-07
+- in-the-real-world-30-s-08
+- payoff-and-hook-45-s-09
+removed: []
+settings:
+  music_mode: channel
+  music_file: ''
+  music_db: -14
+  voice_db: 0
+  lead: 0.5
+  tail: 1
+  fit_voice: true
+  hold_scale: 1
+  quality: h
+  require_voice: true
+legacyProject: bert/03-special-tokens-and-batching

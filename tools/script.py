@@ -31,6 +31,7 @@ import typer
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENE = re.compile(r"^## Scene (\d+):")
+REMOVED_SCENE = re.compile(r"^## Removed scene (\d+):")
 BLOCK = re.compile(r"^### (.*)$")
 CUE = "@manim"
 NOTE = "@note"

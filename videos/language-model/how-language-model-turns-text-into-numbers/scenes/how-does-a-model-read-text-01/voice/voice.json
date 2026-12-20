@@ -1,0 +1,54 @@
+{
+  "takes": {
+    "take-001.wav": {
+      "words": {
+        "beat-02": "81cdf740499b6c9c1af77f71a106c98d1a77b088070ea5ff64426f9202450e9e",
+        "beat-03": "539412b42871c554845d07fb1997cc0d82b282f5f283e8124949a86e8c5fc05a"
+      },
+      "order": [
+        "beat-02",
+        "beat-03"
+      ],
+      "audio": "dbf7e4edfb4f65c45c1b84860703d5edfd2181f7120d74d0ef5bb732839d2141",
+      "created": "2026-12-20T03:05:48-08:00",
+      "seconds": 37.38
+    },
+    "take-002.wav": {
+      "words": {
+        "beat-02": "81cdf740499b6c9c1af77f71a106c98d1a77b088070ea5ff64426f9202450e9e",
+        "beat-03": "539412b42871c554845d07fb1997cc0d82b282f5f283e8124949a86e8c5fc05a"
+      },
+      "order": [
+        "beat-02",
+        "beat-03"
+      ],
+      "audio": "0852ed1547e74a413b16384127715576f3fe0ca9ab17b4cf7b2405fa56c9a043",
+      "created": "2026-12-20T03:12:42-08:00",
+      "seconds": 34.08
+    },
+    "take-003.wav": {
+      "words": {
+        "beat-02": "81cdf740499b6c9c1af77f71a106c98d1a77b088070ea5ff64426f9202450e9e",
+        "beat-03": "539412b42871c554845d07fb1997cc0d82b282f5f283e8124949a86e8c5fc05a"
+      },
+      "order": [
+        "beat-02",
+        "beat-03"
+      ],
+      "audio": "d1976acfefd18aed9a00ad46b2a0cbd782c4b222cc96850f2c4a04859c3f3493",
+      "created": "2026-12-20T03:13:24-08:00",
+      "seconds": 36.24
+    }
+  },
+  "selected": "take-003.wav",
+  "review": "4ad90c5f833799462ac7ae6f5896d1def1b5360724f68764b641cbc9b1ce666c",
+  "sync": {
+    "take": "take-003.wav",
+    "starts": [],
+    "order": [
+      "beat-02",
+      "beat-03"
+    ],
+    "confirmed": false
+  }
+}

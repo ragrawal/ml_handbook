@@ -1,0 +1,19 @@
+[  0.6 -   1.8]  Before we deal with
+[  2.6 -   7.6]  sentences and paragraph let's first understand how to handle categorical values
+[  8.2 -  18.8]  assume you have a housing data set and one of the fields is front view it can take fixed list of words such as oceanfront school playground etc.
+[ 20.4 -  22.6]  Here are eight houses with different front views
+[ 23.8 -  27.4]  knowing the front view of the house is important for price prediction
+[ 28.2 -  29.4]  but how do we convert
+[ 30.8 -  32.5]  them into our numbers
+[ 33.4 -  40.0]  one idea might be to give each word a unique number we can start with identifying unique values
+[ 41.5 -  44.5]  Now each word is simply assign an index number
+[ 45.9 -  55.2]  to handle words that were not in our training data that we can also add a placeholder value unknown and assign it also an index number
+[ 57.1 -  61.0]  We could stop here and replace every word with its numerical representation
+[ 61.9 -  65.0]  but how the approach doesn't work
+[ 65.6 -  72.0]  the numbers carry no meaning for example the difference between riverfront and ocean front door two
+[ 72.7 -  75.2]  and so is the difference between mountain and playground
+[ 76.8 -  82.6]  But we know that riverfront and oceanfront are much closer to each other than mountain and playground
+[ 84.5 -  89.5]  The numerical representation of text is completely random and has no meaning to it
+[ 90.3 -  92.1]  that a model can leverage
+[ 93.8 -  99.8]  One way to address this problem is thinking of each word as a vector in a multi dimensional space
+[100.7 - 109.3]  similar words such as oceanfront and riverfront are close to each other and words that mean very different things are far apart

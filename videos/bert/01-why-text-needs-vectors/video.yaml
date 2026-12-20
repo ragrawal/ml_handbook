@@ -1,0 +1,48 @@
+title: 'Video 1 of 3: Why can''t a model just read text?'
+goal: 'Series: build a small BERT from scratch. Chapter 6 (tokenizer), part 1.
+
+  One question: how do we turn text into numbers that mean something?
+
+  The "aha": similar things should sit close together, and the sentence around a
+
+  word should decide where that word sits.
+
+  Length: about 5 minutes, about 675 spoken words (scene 1: 128, scene 2: 266, scene
+  3: 281). Times are rough.
+
+  Notebook link in the description. No code on screen.
+
+
+  Skeleton: pain -> try -> it breaks -> idea -> three open problems -> hook.
+
+  The viewer leaves with three problems and a promise: video 2 solves the first one
+  (what do we cut text into?).
+
+
+  Follow `resources/video/bert/README.md` for colours, objects and technical rules.
+  Idea in one line: show each fix failing in
+
+  front of the viewer, and let the failure point to the next idea. Similar things
+  sit close together. The sentence decides where
+
+  a word sits.'
+audience: ''
+target_length: ''
+notes: ''
+scenes:
+- the-pain-about-60-s-01
+- words-as-vectors-about-110-s-02
+- three-challenges-about-115-s-03
+removed: []
+settings:
+  music_mode: channel
+  music_file: ''
+  music_db: -29
+  voice_db: 3
+  lead: 0.5
+  tail: 1.0
+  fit_voice: true
+  hold_scale: 1
+  quality: h
+  require_voice: true
+legacyProject: bert/01-why-text-needs-vectors

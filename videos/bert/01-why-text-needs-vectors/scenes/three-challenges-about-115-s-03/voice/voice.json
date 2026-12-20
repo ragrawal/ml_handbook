@@ -1,0 +1,43 @@
+{
+  "selected": "take-001.m4a",
+  "takes": {
+    "take-001.m4a": {
+      "words": {
+        "beat-01": "fb940e18c14d60042829a29e990dd4183b895ec220e4706c55cab959bca5afc9",
+        "beat-02": "0fe6b59493680266254b7254ad4740f0f71a64051951e4444297ff65a6f96a10",
+        "beat-03": "259c8b0e3e86b9285d58111bea845e18fd37094a49a800007baa4625b230f70e",
+        "beat-04": "b64122781f47d7adcca1a7fa5b7031c2138100e0e1dd77737e680e2c3f856631",
+        "beat-05": "f56f85e0d77bda8de4d23b281fd3cb67d00b5c9053a812a82c9e79d364ff48f7",
+        "beat-06": "a3448fce6035470a9773f6ca903c2e458f48703f6d6c4de6472469934336cf1f"
+      },
+      "order": [
+        "beat-01",
+        "beat-02",
+        "beat-03",
+        "beat-04",
+        "beat-05",
+        "beat-06"
+      ],
+      "audio": "ddfc0610f5b008f5d5d14bb5f98f1f36c504e6015ee6843f0de61444dc07716c"
+    }
+  },
+  "sync": {
+    "take": "take-001.m4a",
+    "order": [
+      "beat-01",
+      "beat-02",
+      "beat-03",
+      "beat-04",
+      "beat-05",
+      "beat-06"
+    ],
+    "starts": [
+      0.0,
+      9.3,
+      28.9,
+      45.2,
+      74.7,
+      99.0
+    ]
+  }
+}

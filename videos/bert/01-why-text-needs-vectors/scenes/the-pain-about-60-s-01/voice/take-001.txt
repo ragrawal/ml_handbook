@@ -1,0 +1,7 @@
+[  1.4 -   4.8]  At the heart of all ML models are numerical equations
+[  5.5 -   7.5]  that can easily handle numbers
+[  8.8 -  12.8]  but a lot of information in the world exist as text and images
+[ 13.9 -  18.3]  the numerical equations cannot handle these text and images
+[ 19.7 -  26.2]  In this video we will develop a conceptual understanding of how can be converted into meaningful numbers
+[ 27.1 -  29.8]  and what are the challenges reface along the way
+[ 30.8 -  35.8]  by the end of the series we will build a small replica of large language model

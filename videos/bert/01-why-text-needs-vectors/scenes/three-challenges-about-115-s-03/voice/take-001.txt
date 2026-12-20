@@ -1,0 +1,18 @@
+[  1.4 -   4.3]  While representing words as factor is a great idea
+[  5.1 -   8.8]  there are few challenges as we think about sentences and paragraphs
+[  9.7 -  10.9]  first scale
+[ 11.9 -  21.0]  English has more than 5 00, 000 words and many words comes in variations such as run running runs and so on
+[ 22.6 -  27.7]  It doesn't make sense to create a vector for each variation as they essentially mean the same
+[ 29.3 -  42.9]  in the next video we will see how organizations solve this problem by cutting sentences into small pieces of non-tokenization as the first step towards leveraging textual data in our models
+[ 45.6 -  48.8]  Second is how do we learn vector representation of words
+[ 49.5 -  54.2]  for small set of tokens we can potentially handpick vector position
+[ 55.0 -  58.2]  but this is not possible for thousands of words
+[ 59.2 -  63.3]  hence we need a way to learn these vector representations
+[ 64.8 -  68.9]  A lot of NLP research in the last ticket has focus on this problem
+[ 69.6 -  72.9]  models like word to lead the foundation for this world
+[ 75.1 -  78.7]  Lastly the same word can have different meaning in different context
+[ 79.6 -  82.2]  for incense consider the sentence
+[ 83.2 -  88.5]  I was sitting near the river bank and I deposited money in the bank
+[ 90.2 -  90.8]  The word bank
+[ 91.5 -  98.4]  is in both but it means very different things and so it's vector representation should be also different
+[ 99.4 - 102.1]  this is the foundation of modern language models

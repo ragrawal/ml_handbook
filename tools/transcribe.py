@@ -73,24 +73,56 @@ def main(
 
     Raises:
         typer.BadParameter: If the scene has no voice file.
-        typer.Exit: If the helper fails.
     """
     cfg = load_config(video)
     sc = pick(find_scenes(cfg), scene)
     voice = find_voice(cfg, sc.name)
     if voice is None:
         raise typer.BadParameter(f"no voice file for {sc.name} in {cfg.resources / 'voice'}")
-    done = subprocess.run([str(compile_helper()), str(voice)], capture_output=True, text=True)
+    out = cfg.build / "transcripts" / f"{sc.name}.txt"
+    end, lines = transcribe_file(voice, out)
+    typer.echo(f"{voice.name}: {end:.1f}s of speech\n" + "\n".join(lines))
+
+
+def transcribe_file(voice: Path, out: Path) -> tuple[float, list[str]]:
+    """Transcribe any local recording and save timestamped phrases.
+
+    Args:
+        voice: Recording to send to the on-device recognizer.
+        out: Path for the transcript.
+
+    Returns:
+        End of the last spoken word and formatted transcript lines.
+    """
+    rows = read_words(voice)
+    lines = [f"[{a:5.1f} - {b:5.1f}]  {text}" for a, b, text in phrases(rows)]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n")
+    return rows[-1][1], lines
+
+
+def read_words(voice: Path) -> list[tuple[float, float, str]]:
+    """Read individual words and timestamps with on-device recognition.
+
+    Args:
+        voice: Audio file to recognize.
+
+    Returns:
+        Timed words in playback order.
+
+    Raises:
+        typer.Exit: If recognition fails or returns no speech.
+    """
+    done = subprocess.run([str(compile_helper()), str(voice)], capture_output=True, text=True, timeout=140)
     if done.returncode != 0:
         typer.echo(done.stderr.strip(), err=True)
         raise typer.Exit(1)
     every = [(float(a), float(b), w) for a, b, w in (line.split("\t") for line in done.stdout.splitlines())]
     rows = [r for r in every if r[1] > r[0]]  # the recogniser can add an empty word at 0 s
-    lines = [f"[{a:5.1f} - {b:5.1f}]  {text}" for a, b, text in phrases(rows)]
-    out = cfg.build / "transcripts" / f"{sc.name}.txt"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n")
-    typer.echo(f"{voice.name}: {rows[-1][1]:.1f}s of speech\n" + "\n".join(lines))
+    if not rows:
+        typer.echo("No timed speech found in the recording.", err=True)
+        raise typer.Exit(1)
+    return rows
 
 
 if __name__ == "__main__":

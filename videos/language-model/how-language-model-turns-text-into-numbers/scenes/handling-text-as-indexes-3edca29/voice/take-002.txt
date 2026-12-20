@@ -1,0 +1,11 @@
+[1.4 – 6.7]  To develop the intuition of how to convert tax into numbers let's consider a typical housing data
+[7.5 – 12.8]  let's assume we have an additional information that describes the view from the front of the house
+[13.6 – 17.2]  this particular field can take several different possible values
+[18.7 – 26.5]  And ideas someone can propose is to convert tax into random numerical values so that we can use it in our numerical equation
+[27.7 – 33.1]  one way to do this as to identify unique values and assign them index number
+[34.2 – 38.1]  and eventually replace textual values with index position numbers
+[39.6 – 41.4]  There is a problem with this approach
+[42.2 – 44.4]  these new medical indexes have no meaning
+[45.2 – 49.4]  for instance consider the distance between river and lake
+[50.2 – 51.5]  and river and mountain
+[52.4 – 58.1]  while they both are one we know that lake is much similar to river the mountain

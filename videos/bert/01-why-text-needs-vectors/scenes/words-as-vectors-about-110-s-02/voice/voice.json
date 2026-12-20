@@ -1,0 +1,47 @@
+{
+  "selected": "take-001.m4a",
+  "takes": {
+    "take-001.m4a": {
+      "words": {
+        "beat-01": "5bd077c3f0bc92bfb02bffb100208120c8219aad7c946c347646a3e13a6a2118",
+        "beat-02": "6ce5bad2681177dee875c480ea2b00a995fa76da24609e8fcb9507d474ec2e0f",
+        "beat-03": "36420a987d66b90445292c87522147cc5f0088648dfbb8cb8d7ddeaa7e011c86",
+        "beat-04": "76a8f9224473df1a69f29c14fb5e88cb571e6ee627cd245542d1c843b505244f",
+        "beat-05": "8fa1bf0f969c2a9a9aca981ae8c7f7c6905208cf176ef268c50b07d41ce15f30",
+        "beat-06": "15ccfbe949dcca107be8a7f11b58dff811e0dfa7e812a55c4654bef18f9ba486",
+        "beat-07": "4a768dbea33536effde0ee7b755944e52c3a5e1d1eb4ba6acc1ee3fbaffa22ee"
+      },
+      "order": [
+        "beat-01",
+        "beat-02",
+        "beat-03",
+        "beat-04",
+        "beat-05",
+        "beat-06",
+        "beat-07"
+      ],
+      "audio": "e39061372c9a0d2e1d58735e42e695d8b8a6559458ef10a025c4807ea5886bba"
+    }
+  },
+  "sync": {
+    "take": "take-001.m4a",
+    "order": [
+      "beat-01",
+      "beat-02",
+      "beat-03",
+      "beat-04",
+      "beat-05",
+      "beat-06",
+      "beat-07"
+    ],
+    "starts": [
+      0.0,
+      20.0,
+      23.4,
+      41.1,
+      45.5,
+      56.7,
+      93.4
+    ]
+  }
+}

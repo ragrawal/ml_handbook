@@ -1,0 +1,47 @@
+{
+  "takes": {
+    "take-002.wav": {
+      "words": {
+        "beat-1d2dfcade047": "455645108d2db5f85fffc51dfb96f821facaae1669f3d7c88ca4350bbcd027ea",
+        "beat-d454f3bdca2e4dedbe05cae8069bca78": "9a62ea5e042c62581068b7f06e8359ff54cffbcc603fe82b49d94e4f6e0336af",
+        "beat-7fea416d3ea64f6cac944044bff7fc97": "abf1c7deda775833afad52a895693250d6330280bfa7af7218726b60e2567334",
+        "beat-090d82e7123347b79a0636e9c257140e": "dcdfcbf40824f1dc13630bc3c64c8881f14b8ae83323b2313f03785d956dd697"
+      },
+      "order": [
+        "beat-1d2dfcade047",
+        "beat-d454f3bdca2e4dedbe05cae8069bca78",
+        "beat-7fea416d3ea64f6cac944044bff7fc97",
+        "beat-090d82e7123347b79a0636e9c257140e"
+      ],
+      "audio": "9bb6e5ed22d5a52a6329030651200edb1c8f7e31c046234b6cb2aa678a8e70fc",
+      "created": "2026-12-20T04:29:59-08:00",
+      "seconds": 59.52,
+      "starts": [
+        0.0,
+        7.53,
+        18.75,
+        39.6
+      ],
+      "confirmed": false
+    }
+  },
+  "selected": "take-002.wav",
+  "review": "7b66af7e8375d773e0a24b1721e0e2cbe4f02b41a958e9f678835e242209405f",
+  "sync": {
+    "take": "take-002.wav",
+    "starts": [
+      0.0,
+      7.53,
+      18.75,
+      39.6
+    ],
+    "order": [
+      "beat-1d2dfcade047",
+      "beat-d454f3bdca2e4dedbe05cae8069bca78",
+      "beat-7fea416d3ea64f6cac944044bff7fc97",
+      "beat-090d82e7123347b79a0636e9c257140e"
+    ],
+    "confirmed": false
+  },
+  "lastTakeNumber": 3
+}

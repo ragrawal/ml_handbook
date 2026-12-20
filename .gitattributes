@@ -6,3 +6,12 @@ resources/**/*.m4a filter=lfs diff=lfs merge=lfs -text
 resources/**/*.flac filter=lfs diff=lfs merge=lfs -text
 resources/**/*.aiff filter=lfs diff=lfs merge=lfs -text
 resources/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+videos/**/*.wav filter=lfs diff=lfs merge=lfs -text
+videos/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+videos/**/*.m4a filter=lfs diff=lfs merge=lfs -text
+videos/**/*.flac filter=lfs diff=lfs merge=lfs -text
+videos/**/*.aiff filter=lfs diff=lfs merge=lfs -text
+videos/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+videos/**/reference/*.mp4 filter=lfs diff=lfs merge=lfs -text
+videos/**/reference/*.webm filter=lfs diff=lfs merge=lfs -text
+videos/**/reference/*.mov filter=lfs diff=lfs merge=lfs -text

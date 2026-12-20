@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Video Studio · Unboxing ML</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Unboxing ML Studio"><span aria-hidden="true">▶</span> Unboxing <b>ML</b></a>
+    <div class="project-picker"><label class="sr-only" for="projects">Video project</label><select id="projects"></select><button data-action="new" class="quiet">+ New video</button></div>
+    <div class="top-actions"><button type="button" id="video-cost" class="cost-chip" data-action="cost" data-value="video" hidden>Video LLM <strong>—</strong></button><span id="save-state" role="status"></span><button id="resolve-save" class="quiet" data-action="resolve-save" hidden>Review conflict</button><button id="play-draft" data-action="play-draft" hidden>Play full draft</button><button id="settings-button" data-action="settings" class="quiet" hidden>Settings</button><button id="activity-button" data-action="activity" class="quiet" hidden>Activity</button></div>
+  </header>
+  <div class="workspace">
+    <aside id="rail" aria-label="Video outline" hidden></aside>
+    <main>
+      <div id="notice" role="status" hidden></div>
+      <div id="screen"></div>
+    </main>
+  </div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <input id="file" type="file" hidden>
+  <template id="new-template">
+    <form data-form="new">
+      <h2>New video</h2>
+      <label>Series and video folder<input name="id" placeholder="language-model/02-tokenization" required></label>
+      <label>Video title<input name="title" placeholder="How tokenization works" required></label>
+      <div class="actions"><button type="button" data-action="close">Cancel</button><button class="primary" type="submit">Create video</button></div>
+    </form>
+  </template>
+</body>
+</html>

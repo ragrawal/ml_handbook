@@ -151,3 +151,47 @@ See `AGENTS.md` for how the story and the scenes are written.
 ## Docs
 
 Step-by-step pages with the same content as HTML: open `docs/index.html` in a browser.
+
+## Local Video Studio
+
+From the repository root, start Studio:
+
+```sh
+uv run --group animations python tools/video_studio.py serve
+```
+
+Open [Video Studio](http://127.0.0.1:8874). The scene rail links to Plan, individual scenes, and Assemble & export. Each scene has **Script & visuals** and **Voice & sync** tabs. Changes save automatically. Scene order, takes, and export readiness are stored with the project.
+
+- **Plan** holds the idea, audience, target length, and scene order. Use the scene menu or drag its row to reorder. Removed scenes can be restored below the outline.
+- **Script & visuals** holds each beat's narration and Manim cues. **Build Visuals** updates the Manim code with the configured Codex CLI when the saved cues have changed, then renders the preview. A code or hold-timing change can render without regenerating the code. The button is disabled when the visual preview matches the saved inputs. Narration edits affect the voice and narrated preview. Older previews stay available while their replacements render.
+- **Voice & sync** defaults to one take per scene. Click **Use** to select a take and render its narrated preview automatically. With voice fitting on, Studio reuses saved beat timings or tries on-device alignment on your Mac. When Studio cannot match the speech to beats, it fits the visuals to the whole scene. The preview shows which timing it used. The take's trash icon deletes its audio and transcript. Deleting the selected take clears the scene's voice selection and sync review. If one beat changes and the earlier take has clean cut points, Studio can stage a splice for listening before selection. Review the synced preview to make the scene ready.
+- **Assemble & export** links to each unfinished task. Drafts may use labeled placeholders. Final export needs the latest visuals, required voice, and reviewed sync for every scene.
+
+### Studio project folder
+
+```text
+videos/<series>/<video>/
+  video.yaml
+  scenes/
+    common.py
+    <scene-id>/
+      scene.md
+      scene.py
+      manim.json        # cue checksum associated with the Manim code
+      voice/
+        voice.json
+        take-001.wav
+      renders/
+  reference/
+  music/
+  output/
+  activity.log
+```
+
+Scene IDs stay fixed when the order changes. Beat IDs live in `scene.md`. Studio records the versions of narration, visuals, and timing used by each take and preview. Render caches, exports, temporary jobs, and the activity log are ignored by Git.
+
+The three-root structure and CLI documented above remain available for legacy builds. Studio uses the new `videos/` copy for edits and rendering. Its import copies a legacy project's script, scene code, shared helpers, audio, and available outputs. It keeps the originals. You can import a project through Studio or run:
+
+```sh
+uv run --group animations python tools/video_studio.py import <series>/<video>
+```

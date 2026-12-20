@@ -1,0 +1,28 @@
+title: 'Challenges of Text '
+goal: 'Large language models changed the way we deal with textual information. In
+  this video, I explain the three challenges that large language model solves. This
+  will serve as a foundation for the following videos in this series. '
+audience: Technical
+target_length: '5'
+notes: ''
+scenes:
+- how-does-a-model-read-text-01
+- handling-text-as-indexes-3edca29
+removed:
+- numbers-are-easy-to-feed-in-02
+- text-as-vector-814cf4f
+settings:
+  voice_db: 0.0
+  lead: 0.5
+  tail: 1.0
+  fit_voice: true
+  hold_scale: 1.0
+  quality: h
+  require_voice: true
+legacyProject: language-model/how-language-model-turns-text-into-numbers
+removed_positions:
+  text-as-vector-814cf4f: 2
+music:
+  volume: 5.0
+  fadeIn: 0.5
+  fadeOut: 0.5
